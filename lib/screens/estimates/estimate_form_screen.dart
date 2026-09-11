@@ -85,6 +85,8 @@ class _EstimateFormScreenState extends ConsumerState<EstimateFormScreen> {
             discountPercent: item.discountPercent,
             discountAmount: item.discountAmount,
             taxPercent: item.taxPercent,
+            vendorId: item.vendorId,
+            vendorName: item.vendorName,
           ),
         );
       }
@@ -216,6 +218,8 @@ class _EstimateFormScreenState extends ConsumerState<EstimateFormScreen> {
         taxAmount: l.taxAmount,
         lineTotal: l.lineTotal,
         sortOrder: 0,
+        vendorId: l.vendorId,
+        vendorName: l.vendorName,
       );
     }).toList();
 
@@ -334,6 +338,8 @@ class _EstimateFormScreenState extends ConsumerState<EstimateFormScreen> {
           taxPercent: Value(l.taxPercent),
           taxAmount: Value(l.taxAmount),
           lineTotal: Value(l.lineTotal),
+          vendorId: Value(l.vendorId),
+          vendorName: Value(l.vendorName),
         );
       }).toList();
 
@@ -761,6 +767,27 @@ class _EstimateFormScreenState extends ConsumerState<EstimateFormScreen> {
                                       color: cs.primary,
                                     ),
                                   ),
+                                  if (line.vendorName != null) ...[
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.local_shipping_outlined,
+                                          size: 11,
+                                          color: cs.onSurface.withAlpha(120),
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          line.vendorName!,
+                                          style: theme.textTheme.bodySmall?.copyWith(
+                                            fontSize: 11,
+                                            color: cs.onSurface.withAlpha(140),
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),

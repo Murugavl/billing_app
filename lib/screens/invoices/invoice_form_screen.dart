@@ -95,6 +95,8 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             discountPercent: item.discountPercent,
             discountAmount: item.discountAmount,
             taxPercent: item.taxPercent,
+            vendorId: item.vendorId,
+            vendorName: item.vendorName,
           ),
         );
       }
@@ -270,6 +272,8 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
           taxPercent: Value(l.taxPercent),
           taxAmount: Value(l.taxAmount),
           lineTotal: Value(l.lineTotal),
+          vendorId: Value(l.vendorId),
+          vendorName: Value(l.vendorName),
         );
       }).toList();
 
@@ -667,6 +671,27 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                                           '${line.calculatedDiscountAmount > 0 ? " • Disc: -${CurrencyFormatter.format(line.calculatedDiscountAmount)}" : ""}',
                                     style: theme.textTheme.bodySmall,
                                   ),
+                                  if (line.vendorName != null) ...[
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.local_shipping_outlined,
+                                          size: 11,
+                                          color: cs.onSurface.withAlpha(120),
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          line.vendorName!,
+                                          style: theme.textTheme.bodySmall?.copyWith(
+                                            fontSize: 11,
+                                            color: cs.onSurface.withAlpha(140),
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),

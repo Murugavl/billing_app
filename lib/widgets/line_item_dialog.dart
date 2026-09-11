@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../db/app_database.dart';
 import '../providers/items_provider.dart';
+import '../providers/suppliers_provider.dart';
 import '../utils/currency_formatter.dart';
 import 'app_text_field.dart';
 
@@ -21,6 +22,11 @@ class LineItemData {
   double discountAmount;
   double taxPercent;
 
+  /// Internal-only: which vendor/supplier's stock is being sold on this line.
+  /// Never shown on customer-facing PDFs.
+  int? vendorId;
+  String? vendorName;
+
   LineItemData({
     this.itemId,
     this.itemType = 'product',
@@ -33,6 +39,8 @@ class LineItemData {
     this.discountPercent = 0.0,
     this.discountAmount = 0.0,
     this.taxPercent = 0.0,
+    this.vendorId,
+    this.vendorName,
   });
 
   double get subtotal => double.parse((quantity * pricePerUnit).toStringAsFixed(2));
@@ -89,6 +97,10 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
   bool _isPercentDiscount = true;
   bool _showCatalogPicker = false;
 
+  /// Internal-only vendor tracking for this line item.
+  int? _selectedVendorId;
+  String? _selectedVendorName;
+
   @override
   void initState() {
     super.initState();
@@ -123,6 +135,10 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
       text: init != null ? init.taxPercent.toString() : '',
     );
 
+    // Restore vendor from existing line (edit mode)
+    _selectedVendorId = init?.vendorId;
+    _selectedVendorName = init?.vendorName;
+
     // If adding fresh, default to showing catalog picker first
     if (widget.initialLine == null) {
       _showCatalogPicker = true;
@@ -142,7 +158,17 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
     super.dispose();
   }
 
-  void _populateFromCatalog(Item item) {
+  void _populateFromCatalog(Item item, List<Supplier> allSuppliers) {
+    // Auto-fill vendor from item's preferred vendor
+    Supplier? preferredSupplier;
+    if (item.preferredVendorId != null) {
+      try {
+        preferredSupplier = allSuppliers.firstWhere((s) => s.id == item.preferredVendorId);
+      } catch (_) {
+        preferredSupplier = null;
+      }
+    }
+
     setState(() {
       _selectedItemId = item.id;
       _itemType = 'product';
@@ -152,6 +178,10 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
       _priceController.text = item.defaultPrice.toStringAsFixed(2);
       _taxController.text = (item.defaultTaxPercent ?? 0.0).toString();
       _showCatalogPicker = false;
+
+      // Auto-fill vendor suggestion (user can override below)
+      _selectedVendorId = preferredSupplier?.id;
+      _selectedVendorName = preferredSupplier?.name;
     });
   }
 
@@ -174,6 +204,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
       discountPercent: _isPercentDiscount ? discVal : 0.0,
       discountAmount: _isPercentDiscount ? 0.0 : discVal,
       taxPercent: tax,
+      vendorId: _selectedVendorId,
+      vendorName: _selectedVendorName,
     );
   }
 
@@ -182,11 +214,13 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final asyncItems = ref.watch(itemsStreamProvider);
+    final asyncSuppliers = ref.watch(suppliersStreamProvider);
+    final allSuppliers = asyncSuppliers.asData?.value ?? [];
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 680),
+        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 720),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -327,16 +361,38 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                     separatorBuilder: (_, __) => const Divider(height: 1),
                                     itemBuilder: (ctx, idx) {
                                       final item = filtered[idx];
+                                      // Lookup preferred vendor name for catalog subtitle
+                                      String? vendorHint;
+                                      if (item.preferredVendorId != null) {
+                                        try {
+                                          vendorHint = allSuppliers
+                                              .firstWhere((s) => s.id == item.preferredVendorId)
+                                              .name;
+                                        } catch (_) {}
+                                      }
                                       return ListTile(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                                         title: Text(item.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-                                        subtitle: Text(
-                                          '${CurrencyFormatter.format(item.defaultPrice)} / ${item.defaultUnit}'
-                                          '${item.hsnSacCode != null ? " • HSN: ${item.hsnSacCode}" : ""}',
-                                          style: theme.textTheme.bodySmall,
+                                        subtitle: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              '${CurrencyFormatter.format(item.defaultPrice)} / ${item.defaultUnit}'
+                                              '${item.hsnSacCode != null ? " • HSN: ${item.hsnSacCode}" : ""}',
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                            if (vendorHint != null)
+                                              Text(
+                                                '📦 $vendorHint',
+                                                style: theme.textTheme.bodySmall?.copyWith(
+                                                  color: cs.primary.withAlpha(180),
+                                                  fontStyle: FontStyle.italic,
+                                                ),
+                                              ),
+                                          ],
                                         ),
                                         trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                                        onTap: () => _populateFromCatalog(item),
+                                        onTap: () => _populateFromCatalog(item, allSuppliers),
                                       );
                                     },
                                   ),
@@ -558,6 +614,19 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             onChanged: (_) => setState(() {}),
                           ),
+                          const FieldGap(),
+
+                          // ── Vendor / Dealer (internal only) ───────────────
+                          _VendorDropdown(
+                            suppliers: allSuppliers,
+                            selectedVendorId: _selectedVendorId,
+                            onChanged: (supplier) {
+                              setState(() {
+                                _selectedVendorId = supplier?.id;
+                                _selectedVendorName = supplier?.name;
+                              });
+                            },
+                          ),
                           const SizedBox(height: 16),
 
                           // ── Live Calculation Card ─────────────────────────
@@ -629,6 +698,98 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Dropdown for selecting the vendor/dealer for a line item.
+/// Internal-only — never shown on customer PDFs.
+class _VendorDropdown extends StatelessWidget {
+  const _VendorDropdown({
+    required this.suppliers,
+    required this.selectedVendorId,
+    required this.onChanged,
+  });
+
+  final List<Supplier> suppliers;
+  final int? selectedVendorId;
+  final void Function(Supplier?) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.local_shipping_outlined, size: 14, color: cs.onSurface.withAlpha(160)),
+            const SizedBox(width: 4),
+            Text(
+              'Vendor / Dealer',
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: cs.onSurface.withAlpha(160),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: cs.tertiaryContainer.withAlpha(180),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                'INTERNAL',
+                style: GoogleFonts.inter(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onTertiaryContainer,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<int?>(
+          value: selectedVendorId,
+          decoration: InputDecoration(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            hintText: 'Select vendor (optional)',
+            hintStyle: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withAlpha(120)),
+          ),
+          items: [
+            DropdownMenuItem<int?>(
+              value: null,
+              child: Text(
+                'None / Unknown',
+                style: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withAlpha(160)),
+              ),
+            ),
+            ...suppliers.map(
+              (s) => DropdownMenuItem<int?>(
+                value: s.id,
+                child: Text(s.name, style: GoogleFonts.inter(fontSize: 13)),
+              ),
+            ),
+          ],
+          onChanged: (val) {
+            if (val == null) {
+              onChanged(null);
+            } else {
+              try {
+                onChanged(suppliers.firstWhere((s) => s.id == val));
+              } catch (_) {
+                onChanged(null);
+              }
+            }
+          },
+        ),
+      ],
     );
   }
 }

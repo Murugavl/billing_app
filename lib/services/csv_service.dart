@@ -91,6 +91,34 @@ class CsvService {
     await _shareCsvFile(buffer.toString(), 'top_customers_report.csv');
   }
 
+  /// Export Vendor Performance Report to CSV (internal — not for customer sharing)
+  static Future<void> shareVendorPerformanceReport(
+    List<VendorPerformance> report,
+    String rangeLabel,
+  ) async {
+    final buffer = StringBuffer();
+    buffer.writeln('Vendor Performance Report ($rangeLabel)');
+    buffer.writeln(
+        'Vendor Name,Total Sales (INR),Total Cost (INR),Margin (INR),Margin %,Line Items Count');
+    buffer.writeln(
+        '(Cost based on current last purchase price — internal use only)');
+
+    for (final item in report) {
+      final line = [
+        '"${item.vendorName.replaceAll('"', '""')}"',
+        item.totalSalesValue.toStringAsFixed(2),
+        item.totalCostValue.toStringAsFixed(2),
+        item.margin.toStringAsFixed(2),
+        '${item.marginPercent.toStringAsFixed(1)}%',
+        item.lineItemCount,
+      ].join(',');
+      buffer.writeln(line);
+    }
+
+    await _shareCsvFile(
+        buffer.toString(), 'vendor_performance_report_$rangeLabel.csv');
+  }
+
   static Future<void> _shareCsvFile(String csvContent, String filename) async {
     final tempDir = await getTemporaryDirectory();
     final file = File('${tempDir.path}/$filename');

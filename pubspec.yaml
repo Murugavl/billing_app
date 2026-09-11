@@ -1,7 +1,7 @@
 name: rasidhu
 description: "Offline-first billing and invoicing app for small businesses — Rasidhu."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2s
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

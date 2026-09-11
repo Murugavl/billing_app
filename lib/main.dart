@@ -17,7 +17,7 @@ void main() async {
   // Catch uncaught asynchronous errors
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('PlatformDispatcher error: $error\n$stack');
-    ret urn true;
+    return true;
   };
 
   await BackgroundBackupScheduler.initialize();

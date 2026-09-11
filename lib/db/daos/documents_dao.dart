@@ -172,6 +172,13 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
     return DocumentWithLines(document: doc, lineItems: lines);
   }
 
+  /// Returns line items for a given document id.
+  Future<List<DocumentLineItem>> getLineItemsForDocument(int documentId) =>
+      (select(documentLineItems)
+            ..where((t) => t.documentId.equals(documentId))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .get();
+
   Stream<DocumentWithLines?> watchDocumentWithLines(int id) {
     final docStream =
         (select(documents)..where((t) => t.id.equals(id))).watchSingleOrNull();
@@ -223,6 +230,30 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
             ..where((t) => t.status.equals(status))
             ..orderBy([(t) => OrderingTerm.desc(t.date)]))
           .get();
+
+  /// Returns all line items from invoices within [start]..[end] (inclusive).
+  /// Used by the Vendor Performance & Margin report to attribute sold items to vendors.
+  Future<List<DocumentLineItem>> getInvoiceLineItemsInRange(
+      DateTime start, DateTime end) async {
+    // Fetch all invoices, then filter in Dart — consistent with how
+    // salesReportProvider does it (avoids Drift DateTime column method gaps).
+    final allInvoices = await (select(documents)
+          ..where((d) => d.type.equals('invoice')))
+        .get();
+
+    final filtered = allInvoices.where((d) {
+      return d.date.isAfter(start.subtract(const Duration(seconds: 1))) &&
+          d.date.isBefore(end.add(const Duration(seconds: 1)));
+    }).toList();
+
+    if (filtered.isEmpty) return [];
+
+    final docIds = filtered.map((d) => d.id).toList();
+
+    return (select(documentLineItems)
+          ..where((li) => li.documentId.isIn(docIds)))
+        .get();
+  }
 
   // ── Write — Documents (with lines, in one transaction) ──────────────────────
 

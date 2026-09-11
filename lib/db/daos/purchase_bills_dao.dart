@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../tables/documents_table.dart';
+import '../tables/items_table.dart';
 import '../tables/purchase_bills_table.dart';
 import '../tables/purchase_line_items_table.dart';
 import '../tables/purchase_payments_table.dart';
@@ -34,7 +35,7 @@ class SalesVsPurchasesSummary {
 }
 
 @DriftAccessor(
-  tables: [PurchaseBills, PurchaseLineItems, PurchasePayments, Documents],
+  tables: [PurchaseBills, PurchaseLineItems, PurchasePayments, Documents, Items],
 )
 class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
     with _$PurchaseBillsDaoMixin {
@@ -166,11 +167,21 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     return transaction(() async {
       final billId = await into(purchaseBills).insert(billCompanion);
+      final supplierId = billCompanion.supplierId.value;
 
       for (final lineCompanion in lineItemsCompanions) {
         await into(purchaseLineItems).insert(
           lineCompanion.copyWith(purchaseBillId: Value(billId)),
         );
+        // Auto-update preferred vendor on the catalog item (most-recent purchase wins)
+        final lineItemId = lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
+        if (lineItemId != null) {
+          await db.itemsDao.updatePreferredVendor(
+            itemId: lineItemId,
+            vendorId: supplierId,
+            purchasePrice: lineCompanion.pricePerUnit.value,
+          );
+        }
       }
 
       if (initialPayment > 0) {
@@ -193,6 +204,7 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
   }) async {
     return transaction(() async {
       final billId = billCompanion.id.value;
+      final supplierId = billCompanion.supplierId.value;
       final updated = await update(purchaseBills).replace(billCompanion);
 
       // Re-replace line items
@@ -201,6 +213,15 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
         await into(purchaseLineItems).insert(
           lineCompanion.copyWith(purchaseBillId: Value(billId)),
         );
+        // Auto-update preferred vendor on the catalog item (most-recent purchase wins)
+        final lineItemId = lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
+        if (lineItemId != null) {
+          await db.itemsDao.updatePreferredVendor(
+            itemId: lineItemId,
+            vendorId: supplierId,
+            purchasePrice: lineCompanion.pricePerUnit.value,
+          );
+        }
       }
 
       return updated;

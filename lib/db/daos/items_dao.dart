@@ -40,4 +40,23 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
 
   Future<int> deleteItem(int id) =>
       (delete(items)..where((t) => t.id.equals(id))).go();
+
+  // ── Vendor Traceability ─────────────────────────────────────────────────────
+
+  /// Updates an item's preferred vendor and last purchase price.
+  /// Called automatically by [PurchaseBillsDao] whenever a purchase bill
+  /// containing this item is created or updated (most-recent purchase wins).
+  /// Can also be triggered manually via the Item form.
+  Future<void> updatePreferredVendor({
+    required int itemId,
+    required int vendorId,
+    required double purchasePrice,
+  }) async {
+    await (update(items)..where((t) => t.id.equals(itemId))).write(
+      ItemsCompanion(
+        preferredVendorId: Value(vendorId),
+        lastPurchasePrice: Value(purchasePrice),
+      ),
+    );
+  }
 }

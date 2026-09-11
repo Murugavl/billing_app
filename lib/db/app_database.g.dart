@@ -1963,6 +1963,18 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Item> {
   late final GeneratedColumn<double> defaultTaxPercent =
       GeneratedColumn<double>('default_tax_percent', aliasedName, true,
           type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _preferredVendorIdMeta =
+      const VerificationMeta('preferredVendorId');
+  @override
+  late final GeneratedColumn<int> preferredVendorId = GeneratedColumn<int>(
+      'preferred_vendor_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _lastPurchasePriceMeta =
+      const VerificationMeta('lastPurchasePrice');
+  @override
+  late final GeneratedColumn<double> lastPurchasePrice =
+      GeneratedColumn<double>('last_purchase_price', aliasedName, true,
+          type: DriftSqlType.double, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -1979,6 +1991,8 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Item> {
         defaultUnit,
         defaultPrice,
         defaultTaxPercent,
+        preferredVendorId,
+        lastPurchasePrice,
         createdAt
       ];
   @override
@@ -2024,6 +2038,18 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Item> {
           defaultTaxPercent.isAcceptableOrUnknown(
               data['default_tax_percent']!, _defaultTaxPercentMeta));
     }
+    if (data.containsKey('preferred_vendor_id')) {
+      context.handle(
+          _preferredVendorIdMeta,
+          preferredVendorId.isAcceptableOrUnknown(
+              data['preferred_vendor_id']!, _preferredVendorIdMeta));
+    }
+    if (data.containsKey('last_purchase_price')) {
+      context.handle(
+          _lastPurchasePriceMeta,
+          lastPurchasePrice.isAcceptableOrUnknown(
+              data['last_purchase_price']!, _lastPurchasePriceMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -2049,6 +2075,10 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Item> {
           .read(DriftSqlType.double, data['${effectivePrefix}default_price'])!,
       defaultTaxPercent: attachedDatabase.typeMapping.read(
           DriftSqlType.double, data['${effectivePrefix}default_tax_percent']),
+      preferredVendorId: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}preferred_vendor_id']),
+      lastPurchasePrice: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}last_purchase_price']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
@@ -2073,6 +2103,15 @@ class Item extends DataClass implements Insertable<Item> {
 
   /// Default tax rate — GST % (e.g. 0, 5, 12, 18, 28). Nullable = exempt/zero.
   final double? defaultTaxPercent;
+
+  /// Preferred supplier/vendor for this item — soft FK (nullable, no cascade).
+  /// Auto-updated whenever a Purchase Bill line for this item is saved.
+  /// Can also be set manually in the Item form.
+  final int? preferredVendorId;
+
+  /// Last recorded purchase cost for this item from the preferred vendor.
+  /// Updated alongside preferredVendorId whenever a Purchase Bill is saved.
+  final double? lastPurchasePrice;
   final DateTime createdAt;
   const Item(
       {required this.id,
@@ -2081,6 +2120,8 @@ class Item extends DataClass implements Insertable<Item> {
       required this.defaultUnit,
       required this.defaultPrice,
       this.defaultTaxPercent,
+      this.preferredVendorId,
+      this.lastPurchasePrice,
       required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2094,6 +2135,12 @@ class Item extends DataClass implements Insertable<Item> {
     map['default_price'] = Variable<double>(defaultPrice);
     if (!nullToAbsent || defaultTaxPercent != null) {
       map['default_tax_percent'] = Variable<double>(defaultTaxPercent);
+    }
+    if (!nullToAbsent || preferredVendorId != null) {
+      map['preferred_vendor_id'] = Variable<int>(preferredVendorId);
+    }
+    if (!nullToAbsent || lastPurchasePrice != null) {
+      map['last_purchase_price'] = Variable<double>(lastPurchasePrice);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -2111,6 +2158,12 @@ class Item extends DataClass implements Insertable<Item> {
       defaultTaxPercent: defaultTaxPercent == null && nullToAbsent
           ? const Value.absent()
           : Value(defaultTaxPercent),
+      preferredVendorId: preferredVendorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preferredVendorId),
+      lastPurchasePrice: lastPurchasePrice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPurchasePrice),
       createdAt: Value(createdAt),
     );
   }
@@ -2126,6 +2179,9 @@ class Item extends DataClass implements Insertable<Item> {
       defaultPrice: serializer.fromJson<double>(json['defaultPrice']),
       defaultTaxPercent:
           serializer.fromJson<double?>(json['defaultTaxPercent']),
+      preferredVendorId: serializer.fromJson<int?>(json['preferredVendorId']),
+      lastPurchasePrice:
+          serializer.fromJson<double?>(json['lastPurchasePrice']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2139,6 +2195,8 @@ class Item extends DataClass implements Insertable<Item> {
       'defaultUnit': serializer.toJson<String>(defaultUnit),
       'defaultPrice': serializer.toJson<double>(defaultPrice),
       'defaultTaxPercent': serializer.toJson<double?>(defaultTaxPercent),
+      'preferredVendorId': serializer.toJson<int?>(preferredVendorId),
+      'lastPurchasePrice': serializer.toJson<double?>(lastPurchasePrice),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2150,6 +2208,8 @@ class Item extends DataClass implements Insertable<Item> {
           String? defaultUnit,
           double? defaultPrice,
           Value<double?> defaultTaxPercent = const Value.absent(),
+          Value<int?> preferredVendorId = const Value.absent(),
+          Value<double?> lastPurchasePrice = const Value.absent(),
           DateTime? createdAt}) =>
       Item(
         id: id ?? this.id,
@@ -2160,6 +2220,12 @@ class Item extends DataClass implements Insertable<Item> {
         defaultTaxPercent: defaultTaxPercent.present
             ? defaultTaxPercent.value
             : this.defaultTaxPercent,
+        preferredVendorId: preferredVendorId.present
+            ? preferredVendorId.value
+            : this.preferredVendorId,
+        lastPurchasePrice: lastPurchasePrice.present
+            ? lastPurchasePrice.value
+            : this.lastPurchasePrice,
         createdAt: createdAt ?? this.createdAt,
       );
   Item copyWithCompanion(ItemsCompanion data) {
@@ -2176,6 +2242,12 @@ class Item extends DataClass implements Insertable<Item> {
       defaultTaxPercent: data.defaultTaxPercent.present
           ? data.defaultTaxPercent.value
           : this.defaultTaxPercent,
+      preferredVendorId: data.preferredVendorId.present
+          ? data.preferredVendorId.value
+          : this.preferredVendorId,
+      lastPurchasePrice: data.lastPurchasePrice.present
+          ? data.lastPurchasePrice.value
+          : this.lastPurchasePrice,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2189,14 +2261,24 @@ class Item extends DataClass implements Insertable<Item> {
           ..write('defaultUnit: $defaultUnit, ')
           ..write('defaultPrice: $defaultPrice, ')
           ..write('defaultTaxPercent: $defaultTaxPercent, ')
+          ..write('preferredVendorId: $preferredVendorId, ')
+          ..write('lastPurchasePrice: $lastPurchasePrice, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, hsnSacCode, defaultUnit,
-      defaultPrice, defaultTaxPercent, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      name,
+      hsnSacCode,
+      defaultUnit,
+      defaultPrice,
+      defaultTaxPercent,
+      preferredVendorId,
+      lastPurchasePrice,
+      createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2207,6 +2289,8 @@ class Item extends DataClass implements Insertable<Item> {
           other.defaultUnit == this.defaultUnit &&
           other.defaultPrice == this.defaultPrice &&
           other.defaultTaxPercent == this.defaultTaxPercent &&
+          other.preferredVendorId == this.preferredVendorId &&
+          other.lastPurchasePrice == this.lastPurchasePrice &&
           other.createdAt == this.createdAt);
 }
 
@@ -2217,6 +2301,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
   final Value<String> defaultUnit;
   final Value<double> defaultPrice;
   final Value<double?> defaultTaxPercent;
+  final Value<int?> preferredVendorId;
+  final Value<double?> lastPurchasePrice;
   final Value<DateTime> createdAt;
   const ItemsCompanion({
     this.id = const Value.absent(),
@@ -2225,6 +2311,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
     this.defaultUnit = const Value.absent(),
     this.defaultPrice = const Value.absent(),
     this.defaultTaxPercent = const Value.absent(),
+    this.preferredVendorId = const Value.absent(),
+    this.lastPurchasePrice = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   ItemsCompanion.insert({
@@ -2234,6 +2322,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
     this.defaultUnit = const Value.absent(),
     this.defaultPrice = const Value.absent(),
     this.defaultTaxPercent = const Value.absent(),
+    this.preferredVendorId = const Value.absent(),
+    this.lastPurchasePrice = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name);
   static Insertable<Item> custom({
@@ -2243,6 +2333,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
     Expression<String>? defaultUnit,
     Expression<double>? defaultPrice,
     Expression<double>? defaultTaxPercent,
+    Expression<int>? preferredVendorId,
+    Expression<double>? lastPurchasePrice,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -2252,6 +2344,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
       if (defaultUnit != null) 'default_unit': defaultUnit,
       if (defaultPrice != null) 'default_price': defaultPrice,
       if (defaultTaxPercent != null) 'default_tax_percent': defaultTaxPercent,
+      if (preferredVendorId != null) 'preferred_vendor_id': preferredVendorId,
+      if (lastPurchasePrice != null) 'last_purchase_price': lastPurchasePrice,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -2263,6 +2357,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
       Value<String>? defaultUnit,
       Value<double>? defaultPrice,
       Value<double?>? defaultTaxPercent,
+      Value<int?>? preferredVendorId,
+      Value<double?>? lastPurchasePrice,
       Value<DateTime>? createdAt}) {
     return ItemsCompanion(
       id: id ?? this.id,
@@ -2271,6 +2367,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
       defaultUnit: defaultUnit ?? this.defaultUnit,
       defaultPrice: defaultPrice ?? this.defaultPrice,
       defaultTaxPercent: defaultTaxPercent ?? this.defaultTaxPercent,
+      preferredVendorId: preferredVendorId ?? this.preferredVendorId,
+      lastPurchasePrice: lastPurchasePrice ?? this.lastPurchasePrice,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -2296,6 +2394,12 @@ class ItemsCompanion extends UpdateCompanion<Item> {
     if (defaultTaxPercent.present) {
       map['default_tax_percent'] = Variable<double>(defaultTaxPercent.value);
     }
+    if (preferredVendorId.present) {
+      map['preferred_vendor_id'] = Variable<int>(preferredVendorId.value);
+    }
+    if (lastPurchasePrice.present) {
+      map['last_purchase_price'] = Variable<double>(lastPurchasePrice.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2311,6 +2415,8 @@ class ItemsCompanion extends UpdateCompanion<Item> {
           ..write('defaultUnit: $defaultUnit, ')
           ..write('defaultPrice: $defaultPrice, ')
           ..write('defaultTaxPercent: $defaultTaxPercent, ')
+          ..write('preferredVendorId: $preferredVendorId, ')
+          ..write('lastPurchasePrice: $lastPurchasePrice, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3537,6 +3643,18 @@ class $DocumentLineItemsTable extends DocumentLineItems
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _vendorIdMeta =
+      const VerificationMeta('vendorId');
+  @override
+  late final GeneratedColumn<int> vendorId = GeneratedColumn<int>(
+      'vendor_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _vendorNameMeta =
+      const VerificationMeta('vendorName');
+  @override
+  late final GeneratedColumn<String> vendorName = GeneratedColumn<String>(
+      'vendor_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -3554,7 +3672,9 @@ class $DocumentLineItemsTable extends DocumentLineItems
         taxPercent,
         taxAmount,
         lineTotal,
-        sortOrder
+        sortOrder,
+        vendorId,
+        vendorName
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3647,6 +3767,16 @@ class $DocumentLineItemsTable extends DocumentLineItems
       context.handle(_sortOrderMeta,
           sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
     }
+    if (data.containsKey('vendor_id')) {
+      context.handle(_vendorIdMeta,
+          vendorId.isAcceptableOrUnknown(data['vendor_id']!, _vendorIdMeta));
+    }
+    if (data.containsKey('vendor_name')) {
+      context.handle(
+          _vendorNameMeta,
+          vendorName.isAcceptableOrUnknown(
+              data['vendor_name']!, _vendorNameMeta));
+    }
     return context;
   }
 
@@ -3688,6 +3818,10 @@ class $DocumentLineItemsTable extends DocumentLineItems
           .read(DriftSqlType.double, data['${effectivePrefix}line_total'])!,
       sortOrder: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+      vendorId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}vendor_id']),
+      vendorName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}vendor_name']),
     );
   }
 
@@ -3735,6 +3869,15 @@ class DocumentLineItem extends DataClass
 
   /// For maintaining display order
   final int sortOrder;
+
+  /// Internal-only: which vendor/supplier's stock was used for this line.
+  /// Nullable — not all lines have a tracked vendor.
+  /// Never exposed in customer-facing PDFs.
+  final int? vendorId;
+
+  /// Denormalised snapshot of the vendor name at time of sale.
+  /// Ensures historical accuracy even if the supplier is later deleted.
+  final String? vendorName;
   const DocumentLineItem(
       {required this.id,
       required this.documentId,
@@ -3751,7 +3894,9 @@ class DocumentLineItem extends DataClass
       required this.taxPercent,
       required this.taxAmount,
       required this.lineTotal,
-      required this.sortOrder});
+      required this.sortOrder,
+      this.vendorId,
+      this.vendorName});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3775,6 +3920,12 @@ class DocumentLineItem extends DataClass
     map['tax_amount'] = Variable<double>(taxAmount);
     map['line_total'] = Variable<double>(lineTotal);
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || vendorId != null) {
+      map['vendor_id'] = Variable<int>(vendorId);
+    }
+    if (!nullToAbsent || vendorName != null) {
+      map['vendor_name'] = Variable<String>(vendorName);
+    }
     return map;
   }
 
@@ -3799,6 +3950,12 @@ class DocumentLineItem extends DataClass
       taxAmount: Value(taxAmount),
       lineTotal: Value(lineTotal),
       sortOrder: Value(sortOrder),
+      vendorId: vendorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vendorId),
+      vendorName: vendorName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vendorName),
     );
   }
 
@@ -3822,6 +3979,8 @@ class DocumentLineItem extends DataClass
       taxAmount: serializer.fromJson<double>(json['taxAmount']),
       lineTotal: serializer.fromJson<double>(json['lineTotal']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      vendorId: serializer.fromJson<int?>(json['vendorId']),
+      vendorName: serializer.fromJson<String?>(json['vendorName']),
     );
   }
   @override
@@ -3844,6 +4003,8 @@ class DocumentLineItem extends DataClass
       'taxAmount': serializer.toJson<double>(taxAmount),
       'lineTotal': serializer.toJson<double>(lineTotal),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'vendorId': serializer.toJson<int?>(vendorId),
+      'vendorName': serializer.toJson<String?>(vendorName),
     };
   }
 
@@ -3863,7 +4024,9 @@ class DocumentLineItem extends DataClass
           double? taxPercent,
           double? taxAmount,
           double? lineTotal,
-          int? sortOrder}) =>
+          int? sortOrder,
+          Value<int?> vendorId = const Value.absent(),
+          Value<String?> vendorName = const Value.absent()}) =>
       DocumentLineItem(
         id: id ?? this.id,
         documentId: documentId ?? this.documentId,
@@ -3881,6 +4044,8 @@ class DocumentLineItem extends DataClass
         taxAmount: taxAmount ?? this.taxAmount,
         lineTotal: lineTotal ?? this.lineTotal,
         sortOrder: sortOrder ?? this.sortOrder,
+        vendorId: vendorId.present ? vendorId.value : this.vendorId,
+        vendorName: vendorName.present ? vendorName.value : this.vendorName,
       );
   DocumentLineItem copyWithCompanion(DocumentLineItemsCompanion data) {
     return DocumentLineItem(
@@ -3911,6 +4076,9 @@ class DocumentLineItem extends DataClass
       taxAmount: data.taxAmount.present ? data.taxAmount.value : this.taxAmount,
       lineTotal: data.lineTotal.present ? data.lineTotal.value : this.lineTotal,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      vendorId: data.vendorId.present ? data.vendorId.value : this.vendorId,
+      vendorName:
+          data.vendorName.present ? data.vendorName.value : this.vendorName,
     );
   }
 
@@ -3932,7 +4100,9 @@ class DocumentLineItem extends DataClass
           ..write('taxPercent: $taxPercent, ')
           ..write('taxAmount: $taxAmount, ')
           ..write('lineTotal: $lineTotal, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('vendorName: $vendorName')
           ..write(')'))
         .toString();
   }
@@ -3954,7 +4124,9 @@ class DocumentLineItem extends DataClass
       taxPercent,
       taxAmount,
       lineTotal,
-      sortOrder);
+      sortOrder,
+      vendorId,
+      vendorName);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3974,7 +4146,9 @@ class DocumentLineItem extends DataClass
           other.taxPercent == this.taxPercent &&
           other.taxAmount == this.taxAmount &&
           other.lineTotal == this.lineTotal &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.vendorId == this.vendorId &&
+          other.vendorName == this.vendorName);
 }
 
 class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
@@ -3994,6 +4168,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
   final Value<double> taxAmount;
   final Value<double> lineTotal;
   final Value<int> sortOrder;
+  final Value<int?> vendorId;
+  final Value<String?> vendorName;
   const DocumentLineItemsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -4011,6 +4187,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
     this.taxAmount = const Value.absent(),
     this.lineTotal = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.vendorName = const Value.absent(),
   });
   DocumentLineItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -4029,6 +4207,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
     this.taxAmount = const Value.absent(),
     this.lineTotal = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.vendorId = const Value.absent(),
+    this.vendorName = const Value.absent(),
   })  : documentId = Value(documentId),
         itemName = Value(itemName);
   static Insertable<DocumentLineItem> custom({
@@ -4048,6 +4228,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
     Expression<double>? taxAmount,
     Expression<double>? lineTotal,
     Expression<int>? sortOrder,
+    Expression<int>? vendorId,
+    Expression<String>? vendorName,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4066,6 +4248,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
       if (taxAmount != null) 'tax_amount': taxAmount,
       if (lineTotal != null) 'line_total': lineTotal,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (vendorId != null) 'vendor_id': vendorId,
+      if (vendorName != null) 'vendor_name': vendorName,
     });
   }
 
@@ -4085,7 +4269,9 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
       Value<double>? taxPercent,
       Value<double>? taxAmount,
       Value<double>? lineTotal,
-      Value<int>? sortOrder}) {
+      Value<int>? sortOrder,
+      Value<int?>? vendorId,
+      Value<String?>? vendorName}) {
     return DocumentLineItemsCompanion(
       id: id ?? this.id,
       documentId: documentId ?? this.documentId,
@@ -4103,6 +4289,8 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
       taxAmount: taxAmount ?? this.taxAmount,
       lineTotal: lineTotal ?? this.lineTotal,
       sortOrder: sortOrder ?? this.sortOrder,
+      vendorId: vendorId ?? this.vendorId,
+      vendorName: vendorName ?? this.vendorName,
     );
   }
 
@@ -4157,6 +4345,12 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (vendorId.present) {
+      map['vendor_id'] = Variable<int>(vendorId.value);
+    }
+    if (vendorName.present) {
+      map['vendor_name'] = Variable<String>(vendorName.value);
+    }
     return map;
   }
 
@@ -4178,7 +4372,9 @@ class DocumentLineItemsCompanion extends UpdateCompanion<DocumentLineItem> {
           ..write('taxPercent: $taxPercent, ')
           ..write('taxAmount: $taxAmount, ')
           ..write('lineTotal: $lineTotal, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('vendorId: $vendorId, ')
+          ..write('vendorName: $vendorName')
           ..write(')'))
         .toString();
   }
@@ -7206,6 +7402,8 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<String> defaultUnit,
   Value<double> defaultPrice,
   Value<double?> defaultTaxPercent,
+  Value<int?> preferredVendorId,
+  Value<double?> lastPurchasePrice,
   Value<DateTime> createdAt,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
@@ -7215,6 +7413,8 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<String> defaultUnit,
   Value<double> defaultPrice,
   Value<double?> defaultTaxPercent,
+  Value<int?> preferredVendorId,
+  Value<double?> lastPurchasePrice,
   Value<DateTime> createdAt,
 });
 
@@ -7265,6 +7465,14 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
 
   ColumnFilters<double> get defaultTaxPercent => $composableBuilder(
       column: $table.defaultTaxPercent,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get preferredVendorId => $composableBuilder(
+      column: $table.preferredVendorId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lastPurchasePrice => $composableBuilder(
+      column: $table.lastPurchasePrice,
       builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
@@ -7321,6 +7529,14 @@ class $$ItemsTableOrderingComposer
       column: $table.defaultTaxPercent,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get preferredVendorId => $composableBuilder(
+      column: $table.preferredVendorId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lastPurchasePrice => $composableBuilder(
+      column: $table.lastPurchasePrice,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
@@ -7351,6 +7567,12 @@ class $$ItemsTableAnnotationComposer
 
   GeneratedColumn<double> get defaultTaxPercent => $composableBuilder(
       column: $table.defaultTaxPercent, builder: (column) => column);
+
+  GeneratedColumn<int> get preferredVendorId => $composableBuilder(
+      column: $table.preferredVendorId, builder: (column) => column);
+
+  GeneratedColumn<double> get lastPurchasePrice => $composableBuilder(
+      column: $table.lastPurchasePrice, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -7407,6 +7629,8 @@ class $$ItemsTableTableManager extends RootTableManager<
             Value<String> defaultUnit = const Value.absent(),
             Value<double> defaultPrice = const Value.absent(),
             Value<double?> defaultTaxPercent = const Value.absent(),
+            Value<int?> preferredVendorId = const Value.absent(),
+            Value<double?> lastPurchasePrice = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
               ItemsCompanion(
@@ -7416,6 +7640,8 @@ class $$ItemsTableTableManager extends RootTableManager<
             defaultUnit: defaultUnit,
             defaultPrice: defaultPrice,
             defaultTaxPercent: defaultTaxPercent,
+            preferredVendorId: preferredVendorId,
+            lastPurchasePrice: lastPurchasePrice,
             createdAt: createdAt,
           ),
           createCompanionCallback: ({
@@ -7425,6 +7651,8 @@ class $$ItemsTableTableManager extends RootTableManager<
             Value<String> defaultUnit = const Value.absent(),
             Value<double> defaultPrice = const Value.absent(),
             Value<double?> defaultTaxPercent = const Value.absent(),
+            Value<int?> preferredVendorId = const Value.absent(),
+            Value<double?> lastPurchasePrice = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
               ItemsCompanion.insert(
@@ -7434,6 +7662,8 @@ class $$ItemsTableTableManager extends RootTableManager<
             defaultUnit: defaultUnit,
             defaultPrice: defaultPrice,
             defaultTaxPercent: defaultTaxPercent,
+            preferredVendorId: preferredVendorId,
+            lastPurchasePrice: lastPurchasePrice,
             createdAt: createdAt,
           ),
           withReferenceMapper: (p0) => p0
@@ -7943,6 +8173,8 @@ typedef $$DocumentLineItemsTableCreateCompanionBuilder
   Value<double> taxAmount,
   Value<double> lineTotal,
   Value<int> sortOrder,
+  Value<int?> vendorId,
+  Value<String?> vendorName,
 });
 typedef $$DocumentLineItemsTableUpdateCompanionBuilder
     = DocumentLineItemsCompanion Function({
@@ -7962,6 +8194,8 @@ typedef $$DocumentLineItemsTableUpdateCompanionBuilder
   Value<double> taxAmount,
   Value<double> lineTotal,
   Value<int> sortOrder,
+  Value<int?> vendorId,
+  Value<String?> vendorName,
 });
 
 class $$DocumentLineItemsTableFilterComposer
@@ -8022,6 +8256,12 @@ class $$DocumentLineItemsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
       column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get vendorId => $composableBuilder(
+      column: $table.vendorId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get vendorName => $composableBuilder(
+      column: $table.vendorName, builder: (column) => ColumnFilters(column));
 }
 
 class $$DocumentLineItemsTableOrderingComposer
@@ -8084,6 +8324,12 @@ class $$DocumentLineItemsTableOrderingComposer
 
   ColumnOrderings<int> get sortOrder => $composableBuilder(
       column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get vendorId => $composableBuilder(
+      column: $table.vendorId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get vendorName => $composableBuilder(
+      column: $table.vendorName, builder: (column) => ColumnOrderings(column));
 }
 
 class $$DocumentLineItemsTableAnnotationComposer
@@ -8142,6 +8388,12 @@ class $$DocumentLineItemsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get vendorId =>
+      $composableBuilder(column: $table.vendorId, builder: (column) => column);
+
+  GeneratedColumn<String> get vendorName => $composableBuilder(
+      column: $table.vendorName, builder: (column) => column);
 }
 
 class $$DocumentLineItemsTableTableManager extends RootTableManager<
@@ -8188,6 +8440,8 @@ class $$DocumentLineItemsTableTableManager extends RootTableManager<
             Value<double> taxAmount = const Value.absent(),
             Value<double> lineTotal = const Value.absent(),
             Value<int> sortOrder = const Value.absent(),
+            Value<int?> vendorId = const Value.absent(),
+            Value<String?> vendorName = const Value.absent(),
           }) =>
               DocumentLineItemsCompanion(
             id: id,
@@ -8206,6 +8460,8 @@ class $$DocumentLineItemsTableTableManager extends RootTableManager<
             taxAmount: taxAmount,
             lineTotal: lineTotal,
             sortOrder: sortOrder,
+            vendorId: vendorId,
+            vendorName: vendorName,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -8224,6 +8480,8 @@ class $$DocumentLineItemsTableTableManager extends RootTableManager<
             Value<double> taxAmount = const Value.absent(),
             Value<double> lineTotal = const Value.absent(),
             Value<int> sortOrder = const Value.absent(),
+            Value<int?> vendorId = const Value.absent(),
+            Value<String?> vendorName = const Value.absent(),
           }) =>
               DocumentLineItemsCompanion.insert(
             id: id,
@@ -8242,6 +8500,8 @@ class $$DocumentLineItemsTableTableManager extends RootTableManager<
             taxAmount: taxAmount,
             lineTotal: lineTotal,
             sortOrder: sortOrder,
+            vendorId: vendorId,
+            vendorName: vendorName,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

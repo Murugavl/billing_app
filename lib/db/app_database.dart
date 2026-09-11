@@ -6,6 +6,11 @@
 //   v2            — BusinessProfile, Customers (revised), Items, Documents,
 //                   DocumentLineItems, Payments
 //   v3            — Suppliers, PurchaseBills, PurchaseLineItems, PurchasePayments
+//   v4            — Document numbering columns on BusinessProfile
+//   v5            — includeBankDetails on Documents + BusinessProfile defaults
+//   v6            — itemType column on DocumentLineItems
+//   v7            — preferredVendorId + lastPurchasePrice on Items;
+//                   vendorId + vendorName on DocumentLineItems (Phase 33)
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -59,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -120,6 +125,13 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await m.addColumn(documentLineItems, documentLineItems.itemType);
+          }
+          if (from < 7) {
+            // Phase 33 — Vendor/Dealer traceability
+            await m.addColumn(items, items.preferredVendorId);
+            await m.addColumn(items, items.lastPurchasePrice);
+            await m.addColumn(documentLineItems, documentLineItems.vendorId);
+            await m.addColumn(documentLineItems, documentLineItems.vendorName);
           }
         },
         beforeOpen: (details) async {

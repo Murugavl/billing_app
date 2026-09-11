@@ -50,4 +50,13 @@ class DocumentLineItems extends Table {
 
   /// For maintaining display order
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// Internal-only: which vendor/supplier's stock was used for this line.
+  /// Nullable — not all lines have a tracked vendor.
+  /// Never exposed in customer-facing PDFs.
+  IntColumn get vendorId => integer().nullable()();
+
+  /// Denormalised snapshot of the vendor name at time of sale.
+  /// Ensures historical accuracy even if the supplier is later deleted.
+  TextColumn get vendorName => text().nullable()();
 }

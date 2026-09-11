@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../providers/business_profile_provider.dart';
+import '../reports/product_flow_screen.dart';
 import '../reports/reports_screen.dart';
 
 class MoreScreen extends ConsumerWidget {
@@ -71,6 +72,19 @@ class MoreScreen extends ConsumerWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => const ReportsScreen(),
+                ),
+              );
+            },
+          ),
+          _MenuTile(
+            icon: Icons.alt_route_rounded,
+            label: 'Product Flow',
+            subtitle: 'Vendor → Item → Customer traceability',
+            iconColor: const Color(0xFFE53E3E),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProductFlowScreen(),
                 ),
               );
             },

@@ -8,6 +8,7 @@ import '../../db/app_database.dart';
 import '../../providers/items_provider.dart';
 import '../../services/database_provider.dart';
 import '../../utils/currency_formatter.dart';
+import '../reports/item_product_flow_detail_screen.dart';
 import 'item_form_screen.dart';
 
 class ItemsListScreen extends ConsumerStatefulWidget {
@@ -218,7 +219,10 @@ class _ItemsListScreenState extends ConsumerState<ItemsListScreen> {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => ItemFormScreen(item: item),
+                              builder: (_) => ItemProductFlowDetailScreen(
+                                itemId: item.id,
+                                itemName: item.name,
+                              ),
                             ),
                           );
                         },
@@ -298,7 +302,16 @@ class _ItemsListScreenState extends ConsumerState<ItemsListScreen> {
                         trailing: PopupMenuButton<String>(
                           icon: Icon(Icons.more_vert_rounded, size: 20, color: cs.onSurface.withAlpha(140)),
                           onSelected: (val) {
-                            if (val == 'edit') {
+                            if (val == 'flow') {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ItemProductFlowDetailScreen(
+                                    itemId: item.id,
+                                    itemName: item.name,
+                                  ),
+                                ),
+                              );
+                            } else if (val == 'edit') {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => ItemFormScreen(item: item),
@@ -310,12 +323,22 @@ class _ItemsListScreenState extends ConsumerState<ItemsListScreen> {
                           },
                           itemBuilder: (ctx) => [
                             const PopupMenuItem(
+                              value: 'flow',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.alt_route_rounded, size: 18),
+                                  SizedBox(width: 8),
+                                  Text('Product Flow History'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
                               value: 'edit',
                               child: Row(
                                 children: [
                                   Icon(Icons.edit_outlined, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Edit'),
+                                  Text('Edit Item'),
                                 ],
                               ),
                             ),

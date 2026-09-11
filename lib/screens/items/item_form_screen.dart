@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../db/app_database.dart';
+import '../../providers/suppliers_provider.dart';
 import '../../services/database_provider.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
@@ -38,6 +39,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   double? _selectedTax;
   bool _isCustomTax = false;
   bool _isSaving = false;
+
+  /// Preferred vendor (internal-only, never on PDF)
+  int? _preferredVendorId;
 
   bool get _isEditing => widget.item != null;
 
@@ -77,6 +81,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _selectedTax = null;
       _isCustomTax = false;
     }
+
+    // Restore preferred vendor if editing
+    _preferredVendorId = item?.preferredVendorId;
   }
 
   @override
@@ -128,6 +135,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               defaultUnit: Value(unit),
               defaultPrice: Value(price),
               defaultTaxPercent: Value(tax),
+              preferredVendorId: Value(_preferredVendorId),
             );
         await dao.updateItem(companion);
       } else {
@@ -137,6 +145,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           defaultUnit: Value(unit),
           defaultPrice: Value(price),
           defaultTaxPercent: Value(tax),
+          preferredVendorId: Value(_preferredVendorId),
           createdAt: Value(DateTime.now()),
         );
         await dao.insertItem(companion);
@@ -222,6 +231,66 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+              // ── Preferred Vendor section ────────────────────────────────────
+              Consumer(
+                builder: (context, ref, _) {
+                  final asyncSuppliers = ref.watch(suppliersStreamProvider);
+                  final suppliers = asyncSuppliers.asData?.value ?? [];
+                  return SectionCard(
+                    title: 'PREFERRED VENDOR',
+                    icon: Icons.local_shipping_outlined,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 13,
+                            color: cs.onSurface.withAlpha(120),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Internal use only — never shown on invoices or PDFs',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: cs.onSurface.withAlpha(140),
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<int?>(
+                        value: _preferredVendorId,
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          hintText: 'Select preferred vendor (optional)',
+                        ),
+                        items: [
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('None'),
+                          ),
+                          ...suppliers.map(
+                            (s) => DropdownMenuItem<int?>(
+                              value: s.id,
+                              child: Text(s.name),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) => setState(() => _preferredVendorId = val),
+                      ),
+                      if (suppliers.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'No vendors found. Add suppliers first.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
               SectionCard(
                 title: 'PRICING & UNIT',
                 icon: Icons.sell_rounded,

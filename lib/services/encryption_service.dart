@@ -1,4 +1,4 @@
-// Encryption Service — Client-side AES-256-CBC encryption with SHA-256 key derivation
+// Encryption Service — AES-256-CBC encryption with a per-account derived key.
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
@@ -7,7 +7,7 @@ import 'package:encrypt/encrypt.dart';
 class EncryptionService {
   static const String _salt = 'RasidhuEncryptedDriveBackupSalt2026_v1';
 
-  /// Derives a 256-bit (32 bytes) AES Key from Google User ID and app salt using SHA-256.
+  /// Derives a 256-bit key from Google User ID and the app's fixed salt.
   static Key _deriveKey(String googleUserId) {
     final combined = '$googleUserId:$_salt';
     final digest = sha256.convert(utf8.encode(combined));

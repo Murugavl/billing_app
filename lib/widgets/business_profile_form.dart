@@ -86,23 +86,22 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
   void initState() {
     super.initState();
     final d = widget.initialData;
-    _businessName =
-        TextEditingController(text: d?.businessName ?? '');
+    _businessName = TextEditingController(text: d?.businessName ?? '');
     _addressLine = TextEditingController(text: d?.addressLine ?? '');
     _phone = TextEditingController(text: d?.phone ?? '');
     _email = TextEditingController(text: d?.email ?? '');
     _panNumber = TextEditingController(text: d?.panNumber ?? '');
     _gstNumber = TextEditingController(text: d?.gstNumber ?? '');
     _bankName = TextEditingController(text: d?.bankName ?? '');
-    _bankAccountNo =
-        TextEditingController(text: d?.bankAccountNo ?? '');
+    _bankAccountNo = TextEditingController(text: d?.bankAccountNo ?? '');
     _bankIfsc = TextEditingController(text: d?.bankIfsc ?? '');
     _bankBranchAddress =
         TextEditingController(text: d?.bankBranchAddress ?? '');
     _logoPath = d?.logoPath;
     _signaturePath = d?.signaturePath;
 
-    _invoicePrefix = TextEditingController(text: d?.invoiceNumberPrefix ?? 'INV');
+    _invoicePrefix =
+        TextEditingController(text: d?.invoiceNumberPrefix ?? 'INV');
     _invoiceFormat =
         TextEditingController(text: d?.invoiceNumberFormat ?? '{PREFIX}-{SEQ}');
     _invoicePadding = d?.invoiceNumberPadding ?? 4;
@@ -111,18 +110,20 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
     _invoiceNextSeq =
         TextEditingController(text: (d?.invoiceNextSequence ?? 1).toString());
 
-    _estimatePrefix = TextEditingController(text: d?.estimateNumberPrefix ?? 'EST');
-    _estimateFormat =
-        TextEditingController(text: d?.estimateNumberFormat ?? '{PREFIX}-{SEQ}');
+    _estimatePrefix =
+        TextEditingController(text: d?.estimateNumberPrefix ?? 'EST');
+    _estimateFormat = TextEditingController(
+        text: d?.estimateNumberFormat ?? '{PREFIX}-{SEQ}');
     _estimatePadding = d?.estimateNumberPadding ?? 4;
     _estimateSeparator =
         TextEditingController(text: d?.estimateNumberSeparator ?? '-');
     _estimateNextSeq =
         TextEditingController(text: (d?.estimateNextSequence ?? 1).toString());
 
-    _purchasePrefix = TextEditingController(text: d?.purchaseNumberPrefix ?? 'PUR');
-    _purchaseFormat =
-        TextEditingController(text: d?.purchaseNumberFormat ?? '{PREFIX}-{SEQ}');
+    _purchasePrefix =
+        TextEditingController(text: d?.purchaseNumberPrefix ?? 'PUR');
+    _purchaseFormat = TextEditingController(
+        text: d?.purchaseNumberFormat ?? '{PREFIX}-{SEQ}');
     _purchasePadding = d?.purchaseNumberPadding ?? 4;
     _purchaseSeparator =
         TextEditingController(text: d?.purchaseNumberSeparator ?? '-');
@@ -181,34 +182,27 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
         businessName: Value(_businessName.text.trim()),
         addressLine: Value(
             _addressLine.text.trim().isEmpty ? null : _addressLine.text.trim()),
-        phone:
-            Value(_phone.text.trim().isEmpty ? null : _phone.text.trim()),
-        email:
-            Value(_email.text.trim().isEmpty ? null : _email.text.trim()),
-        panNumber: Value(
-            _panNumber.text.trim().isEmpty
-                ? null
-                : _panNumber.text.trim().toUpperCase()),
-        gstNumber: Value(
-            _gstNumber.text.trim().isEmpty
-                ? null
-                : _gstNumber.text.trim().toUpperCase()),
+        phone: Value(_phone.text.trim().isEmpty ? null : _phone.text.trim()),
+        email: Value(_email.text.trim().isEmpty ? null : _email.text.trim()),
+        panNumber: Value(_panNumber.text.trim().isEmpty
+            ? null
+            : _panNumber.text.trim().toUpperCase()),
+        gstNumber: Value(_gstNumber.text.trim().isEmpty
+            ? null
+            : _gstNumber.text.trim().toUpperCase()),
         logoPath: Value(_logoPath),
         signaturePath: Value(_signaturePath),
-        bankName: Value(
-            _bankName.text.trim().isEmpty ? null : _bankName.text.trim()),
-        bankAccountNo: Value(
-            _bankAccountNo.text.trim().isEmpty
-                ? null
-                : _bankAccountNo.text.trim()),
-        bankIfsc: Value(
-            _bankIfsc.text.trim().isEmpty
-                ? null
-                : _bankIfsc.text.trim().toUpperCase()),
-        bankBranchAddress: Value(
-            _bankBranchAddress.text.trim().isEmpty
-                ? null
-                : _bankBranchAddress.text.trim()),
+        bankName:
+            Value(_bankName.text.trim().isEmpty ? null : _bankName.text.trim()),
+        bankAccountNo: Value(_bankAccountNo.text.trim().isEmpty
+            ? null
+            : _bankAccountNo.text.trim()),
+        bankIfsc: Value(_bankIfsc.text.trim().isEmpty
+            ? null
+            : _bankIfsc.text.trim().toUpperCase()),
+        bankBranchAddress: Value(_bankBranchAddress.text.trim().isEmpty
+            ? null
+            : _bankBranchAddress.text.trim()),
         invoiceNumberPrefix: Value(_invoicePrefix.text.trim().isEmpty
             ? 'INV'
             : _invoicePrefix.text.trim()),
@@ -216,11 +210,10 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
             ? '{PREFIX}-{SEQ}'
             : _invoiceFormat.text.trim()),
         invoiceNumberPadding: Value(_invoicePadding),
-        invoiceNumberSeparator: Value(_invoiceSeparator.text.isEmpty
-            ? '-'
-            : _invoiceSeparator.text),
-        invoiceNextSequence: Value(
-            int.tryParse(_invoiceNextSeq.text.trim()) ?? 1),
+        invoiceNumberSeparator: Value(
+            _invoiceSeparator.text.isEmpty ? '-' : _invoiceSeparator.text),
+        invoiceNextSequence:
+            Value(int.tryParse(_invoiceNextSeq.text.trim()) ?? 1),
         estimateNumberPrefix: Value(_estimatePrefix.text.trim().isEmpty
             ? 'EST'
             : _estimatePrefix.text.trim()),
@@ -228,11 +221,10 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
             ? '{PREFIX}-{SEQ}'
             : _estimateFormat.text.trim()),
         estimateNumberPadding: Value(_estimatePadding),
-        estimateNumberSeparator: Value(_estimateSeparator.text.isEmpty
-            ? '-'
-            : _estimateSeparator.text),
-        estimateNextSequence: Value(
-            int.tryParse(_estimateNextSeq.text.trim()) ?? 1),
+        estimateNumberSeparator: Value(
+            _estimateSeparator.text.isEmpty ? '-' : _estimateSeparator.text),
+        estimateNextSequence:
+            Value(int.tryParse(_estimateNextSeq.text.trim()) ?? 1),
         purchaseNumberPrefix: Value(_purchasePrefix.text.trim().isEmpty
             ? 'PUR'
             : _purchasePrefix.text.trim()),
@@ -240,11 +232,10 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
             ? '{PREFIX}-{SEQ}'
             : _purchaseFormat.text.trim()),
         purchaseNumberPadding: Value(_purchasePadding),
-        purchaseNumberSeparator: Value(_purchaseSeparator.text.isEmpty
-            ? '-'
-            : _purchaseSeparator.text),
-        purchaseNextSequence: Value(
-            int.tryParse(_purchaseNextSeq.text.trim()) ?? 1),
+        purchaseNumberSeparator: Value(
+            _purchaseSeparator.text.isEmpty ? '-' : _purchaseSeparator.text),
+        purchaseNextSequence:
+            Value(int.tryParse(_purchaseNextSeq.text.trim()) ?? 1),
         defaultIncludeBankDetailsInvoice:
             Value(_defaultIncludeBankDetailsInvoice),
         defaultIncludeBankDetailsEstimate:
@@ -316,7 +307,7 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         blurRadius: 4,
                         offset: const Offset(0, 2),
                       ),
@@ -401,9 +392,11 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.primaryBlue.withOpacity(0.08),
+              color: AppColors.primaryBlue.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.primaryBlue.withOpacity(0.3)),
+              border: Border.all(
+                color: AppColors.primaryBlue.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
@@ -484,11 +477,11 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
                             fontSize: 12, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<int>(
-                      value: paddingVal,
+                      initialValue: paddingVal,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 12),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                       ),
                       items: const [
                         DropdownMenuItem(value: 2, child: Text('2 (01)')),
@@ -636,7 +629,8 @@ class _BusinessProfileFormState extends State<BusinessProfileForm> {
           AppImagePickerField(
             label: 'Business Logo',
             currentPath: _logoPath,
-            hint: 'Shown on invoice header. Recommended: square PNG, min 300×300px.',
+            hint:
+                'Shown on invoice header. Recommended: square PNG, min 300×300px.',
             isCircle: false,
             previewSize: 90,
             onPicked: (rawPath) => _handleLogoPickedRaw(rawPath),

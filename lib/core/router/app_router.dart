@@ -9,8 +9,10 @@ import '../../screens/onboarding/onboarding_screen.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/invoices/invoices_screen.dart';
 import '../../screens/invoices/invoice_form_screen.dart';
+import '../../screens/invoices/invoice_detail_screen.dart';
 import '../../screens/estimates/estimates_screen.dart';
 import '../../screens/estimates/estimate_form_screen.dart';
+import '../../screens/estimates/estimate_detail_screen.dart';
 import '../../screens/purchases/purchases_list_screen.dart';
 import '../../screens/purchases/purchase_bill_form_screen.dart';
 import '../../screens/purchases/purchase_bill_detail_screen.dart';
@@ -83,12 +85,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'newInvoice',
         builder: (context, state) => const InvoiceFormScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.invoiceDetail,
+        name: 'invoiceDetail',
+        builder: (context, state) => InvoiceDetailScreen(
+          documentId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
 
       // ── New Estimate ───────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.newEstimate,
         name: 'newEstimate',
         builder: (context, state) => const EstimateFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.estimateDetail,
+        name: 'estimateDetail',
+        builder: (context, state) => EstimateDetailScreen(
+          documentId: int.parse(state.pathParameters['id']!),
+        ),
       ),
 
       // ── New Purchase Bill ──────────────────────────────────────────────────

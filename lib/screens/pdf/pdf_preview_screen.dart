@@ -52,11 +52,13 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
     await file.writeAsBytes(pdfBytes);
 
     if (mounted) {
-      // ignore: deprecated_member_use
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: '${_docWithLines!.document.documentNumber} from Rasidhu',
-        text: 'Please find attached ${_docWithLines!.document.type == "invoice" ? "Invoice" : "Estimate"} ${_docWithLines!.document.documentNumber}.',
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: '${_docWithLines!.document.documentNumber} from Rasidhu',
+          text:
+              'Please find attached ${_docWithLines!.document.type == "invoice" ? "Invoice" : "Estimate"} ${_docWithLines!.document.documentNumber}.',
+        ),
       );
     }
   }
@@ -87,7 +89,8 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+              const Icon(Icons.check_circle_rounded,
+                  color: Colors.white, size: 18),
               const SizedBox(width: 8),
               Expanded(child: Text('PDF saved to $savePath')),
             ],
@@ -136,7 +139,8 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
       ),
       body: PdfPreview(
         build: (format) async {
-          final profile = await ref.read(businessProfileDaoProvider).getProfile();
+          final profile =
+              await ref.read(businessProfileDaoProvider).getProfile();
           return PdfService.generateDocumentPdf(
             documentWithLines: _docWithLines!,
             profile: profile,

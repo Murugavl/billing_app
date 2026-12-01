@@ -33,6 +33,9 @@ A template showing the expected structure is at `android/app/google-services.jso
 
 > ⚠️ **Git Security**: All three files above are listed in `.gitignore`. Running `git status` should never show them as untracked. If they appear, do NOT stage or commit them.
 
+### 4. iOS Google Sign-In
+Configure the iOS OAuth client for the Runner app using the project's Firebase/Google Cloud credentials. Add the generated client ID and reversed-client-ID URL scheme to the Runner target as required by Google Sign-In. Those project-specific values are not included in this repository.
+
 ---
 
 ## 🌟 Key Features
@@ -67,7 +70,7 @@ A template showing the expected structure is at `android/app/google-services.jso
 8. **Global Search Engine**:
    - Search across Customers, Invoices, and Estimates by name, phone, or document number.
 9. **Data Safety, Local Backup & Restore**:
-   - One-click JSON database export and atomic import restoration.
+   - One-click complete JSON database export and atomic import restoration, including purchase and vendor traceability data.
    - Auto-backup date tracking and AES-256 encrypted Google Drive cloud backup.
 
 ---

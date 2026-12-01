@@ -48,7 +48,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e'), backgroundColor: Theme.of(context).colorScheme.error),
+          SnackBar(
+              content: Text('Export failed: $e'),
+              backgroundColor: Theme.of(context).colorScheme.error),
         );
       }
     }
@@ -63,7 +65,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             const Icon(Icons.restore_rounded, color: AppColors.primaryBlue),
             const SizedBox(width: 8),
-            Text('Restore Backup', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+            Text('Restore Backup',
+                style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
           ],
         ),
         content: Column(
@@ -71,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Paste your backup JSON string below to restore all customers, items, invoices, estimates, and payment history.',
+              'Paste your backup JSON string below to restore your business profile, customers, items, invoices, estimates, suppliers, purchases, and payment history.',
               style: TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -100,7 +103,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (jsonStr.isEmpty) return;
               try {
                 final db = ref.read(databaseProvider);
-                final ok = await BackupService.restoreFromBackupJson(db, jsonStr);
+                final ok =
+                    await BackupService.restoreFromBackupJson(db, jsonStr);
                 if (ctx.mounted) Navigator.of(ctx).pop(ok);
               } catch (e) {
                 if (ctx.mounted) {
@@ -145,7 +149,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── Data Backup & Safety Section ────────────────────────────────
-            Text('DATA SAFETY & BACKUP', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: cs.primary)),
+            Text('DATA SAFETY & BACKUP',
+                style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: cs.primary)),
             const SizedBox(height: 8),
 
             Card(
@@ -162,13 +170,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.shield_rounded, color: AppColors.success, size: 22),
+                        const Icon(Icons.shield_rounded,
+                            color: AppColors.success, size: 22),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Offline-First Local Storage', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
+                              Text('Offline-First Local Storage',
+                                  style: GoogleFonts.inter(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14)),
                               Text(
                                 _lastBackupDate == null
                                     ? 'No backup taken yet. Export now to keep your data safe.'
@@ -212,7 +224,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: 24),
 
             // ── Business Profile Form Section ───────────────────────────────
-            Text('BUSINESS PROFILE & INVOICE DETAILS', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: cs.primary)),
+            Text('BUSINESS PROFILE & INVOICE DETAILS',
+                style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: cs.primary)),
             const SizedBox(height: 8),
 
             profileAsync.when(
@@ -229,9 +245,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SnackBar(
                         content: Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+                            const Icon(Icons.check_circle_rounded,
+                                color: Colors.white, size: 18),
                             const SizedBox(width: 8),
-                            Text('Business profile saved', style: GoogleFonts.inter(fontSize: 13)),
+                            Text('Business profile saved',
+                                style: GoogleFonts.inter(fontSize: 13)),
                           ],
                         ),
                         backgroundColor: const Color(0xFF38A169),

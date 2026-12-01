@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use
 // Google Drive Backup Settings Screen — Manage AES-256 Encrypted Backups
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +103,7 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
                         Text(
-                          'End-to-End AES-256 Encrypted',
+                          'AES-256 encrypted before upload',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.green,
@@ -113,7 +112,7 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Backups are stored in Drive appDataFolder (private to you). Nobody else, including Google or Rasidhu, can read your business data.',
+                          'Backups are encrypted on this device before upload and stored in Drive appDataFolder (private to you).',
                           style: TextStyle(fontSize: 11, color: Colors.black87),
                         ),
                       ],
@@ -186,7 +185,8 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                           ),
                           OutlinedButton(
                             onPressed: () => notifier.signOut(),
-                            child: const Text('Sign Out', style: TextStyle(fontSize: 12)),
+                            child: const Text('Sign Out',
+                                style: TextStyle(fontSize: 12)),
                           ),
                         ],
                       ),
@@ -200,32 +200,37 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
               title: 'Auto Backup Schedule',
               icon: Icons.schedule_rounded,
               children: [
-                RadioListTile<String>(
-                  title: const Text('Off'),
-                  subtitle: const Text('Manual backups only'),
-                  value: 'off',
+                RadioGroup<String>(
                   groupValue: state.frequency,
-                  onChanged: state.user == null
-                      ? null
-                      : (val) => notifier.setFrequency(val!),
-                ),
-                RadioListTile<String>(
-                  title: const Text('Weekly'),
-                  subtitle: const Text('Back up automatically once a week over Wi-Fi/data'),
-                  value: 'weekly',
-                  groupValue: state.frequency,
-                  onChanged: state.user == null
-                      ? null
-                      : (val) => notifier.setFrequency(val!),
-                ),
-                RadioListTile<String>(
-                  title: const Text('Monthly'),
-                  subtitle: const Text('Back up automatically once a month'),
-                  value: 'monthly',
-                  groupValue: state.frequency,
-                  onChanged: state.user == null
-                      ? null
-                      : (val) => notifier.setFrequency(val!),
+                  onChanged: (value) {
+                    if (state.user != null && value != null) {
+                      notifier.setFrequency(value);
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      RadioListTile<String>(
+                        title: Text('Off'),
+                        subtitle: Text('Manual backups only'),
+                        value: 'off',
+                        enabled: state.user != null,
+                      ),
+                      RadioListTile<String>(
+                        title: Text('Weekly'),
+                        subtitle: Text(
+                          'Back up automatically once a week over Wi-Fi/data',
+                        ),
+                        value: 'weekly',
+                        enabled: state.user != null,
+                      ),
+                      RadioListTile<String>(
+                        title: Text('Monthly'),
+                        subtitle: Text('Back up automatically once a month'),
+                        value: 'monthly',
+                        enabled: state.user != null,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -280,7 +285,9 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                                 ),
                               )
                             : const Icon(Icons.cloud_upload_outlined),
-                        label: Text(state.isBackingUp ? 'Backing Up...' : 'Back up now'),
+                        label: Text(state.isBackingUp
+                            ? 'Backing Up...'
+                            : 'Back up now'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryBlue,
                           foregroundColor: Colors.white,
@@ -303,7 +310,9 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                                 ),
                               )
                             : const Icon(Icons.cloud_download_outlined),
-                        label: Text(state.isRestoring ? 'Restoring...' : 'Restore from Drive'),
+                        label: Text(state.isRestoring
+                            ? 'Restoring...'
+                            : 'Restore from Drive'),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
@@ -319,13 +328,17 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: state.statusMessage!.toLowerCase().contains('failed') ||
+                  color: state.statusMessage!
+                              .toLowerCase()
+                              .contains('failed') ||
                           state.statusMessage!.toLowerCase().contains('error')
                       ? Colors.red.withValues(alpha: 0.1)
                       : cs.primaryContainer.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: state.statusMessage!.toLowerCase().contains('failed') ||
+                    color: state.statusMessage!
+                                .toLowerCase()
+                                .contains('failed') ||
                             state.statusMessage!.toLowerCase().contains('error')
                         ? Colors.red.withValues(alpha: 0.3)
                         : cs.primary.withValues(alpha: 0.2),
@@ -336,7 +349,9 @@ class DriveBackupSettingsScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: state.statusMessage!.toLowerCase().contains('failed') ||
+                    color: state.statusMessage!
+                                .toLowerCase()
+                                .contains('failed') ||
                             state.statusMessage!.toLowerCase().contains('error')
                         ? Colors.red.shade800
                         : cs.primary,

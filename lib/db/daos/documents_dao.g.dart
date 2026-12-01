@@ -7,6 +7,7 @@ mixin _$DocumentsDaoMixin on DatabaseAccessor<AppDatabase> {
   $DocumentsTable get documents => attachedDatabase.documents;
   $DocumentLineItemsTable get documentLineItems =>
       attachedDatabase.documentLineItems;
+  $PaymentsTable get payments => attachedDatabase.payments;
   DocumentsDaoManager get managers => DocumentsDaoManager(this);
 }
 
@@ -18,4 +19,6 @@ class DocumentsDaoManager {
   $$DocumentLineItemsTableTableManager get documentLineItems =>
       $$DocumentLineItemsTableTableManager(
           _db.attachedDatabase, _db.documentLineItems);
+  $$PaymentsTableTableManager get payments =>
+      $$PaymentsTableTableManager(_db.attachedDatabase, _db.payments);
 }

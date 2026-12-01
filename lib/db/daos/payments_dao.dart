@@ -73,6 +73,39 @@ class PaymentsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<int> deletePayment(int id) =>
-      (delete(payments)..where((t) => t.id.equals(id))).go();
+  Future<int> deletePayment(int id) {
+    return db.transaction(() async {
+      final payment = await (select(payments)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (payment == null) return 0;
+
+      final deletedCount =
+          await (delete(payments)..where((t) => t.id.equals(id))).go();
+      final document = await (select(documents)
+            ..where((t) => t.id.equals(payment.documentId)))
+          .getSingleOrNull();
+      if (document == null) return deletedCount;
+
+      final totalPaid = await totalPaidForDocument(payment.documentId);
+      final balanceDue = (document.grandTotal - totalPaid)
+          .clamp(0.0, double.infinity)
+          .toDouble();
+      final status = balanceDue <= 0.001
+          ? 'paid'
+          : totalPaid > 0
+              ? 'partially_paid'
+              : 'sent';
+
+      await (update(documents)..where((t) => t.id.equals(payment.documentId)))
+          .write(
+        DocumentsCompanion(
+          amountReceived: Value(totalPaid),
+          balanceDue: Value(balanceDue),
+          status: Value(status),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      return deletedCount;
+    });
+  }
 }

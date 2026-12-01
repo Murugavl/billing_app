@@ -1,6 +1,7 @@
 // Estimates Tab Screen — list of all estimates with search, status filters, Convert to Invoice action, and creation FAB
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -194,11 +195,14 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                         icon: const Icon(Icons.clear_rounded),
                         onPressed: () {
                           _searchController.clear();
-                          ref.read(estimateSearchQueryProvider.notifier).clear();
+                          ref
+                              .read(estimateSearchQueryProvider.notifier)
+                              .clear();
                         },
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
           ),
@@ -257,7 +261,8 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
           Expanded(
             child: asyncAllEstimates.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading estimates: $err')),
+              error: (err, _) =>
+                  Center(child: Text('Error loading estimates: $err')),
               data: (allList) {
                 if (allList.isEmpty) {
                   return Center(
@@ -272,10 +277,12 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                               color: AppColors.amberDark.withAlpha(25),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.description_rounded, size: 48, color: AppColors.amberDark),
+                            child: const Icon(Icons.description_rounded,
+                                size: 48, color: AppColors.amberDark),
                           ),
                           const SizedBox(height: 16),
-                          Text('No Estimates Yet', style: theme.textTheme.titleLarge),
+                          Text('No Estimates Yet',
+                              style: theme.textTheme.titleLarge),
                           const SizedBox(height: 8),
                           Text(
                             'Create quotations and estimates to send to your clients.',
@@ -311,11 +318,13 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.search_off_rounded, size: 48, color: cs.onSurface.withAlpha(100)),
+                        Icon(Icons.search_off_rounded,
+                            size: 48, color: cs.onSurface.withAlpha(100)),
                         const SizedBox(height: 12),
                         Text(
                           'No estimates found matching criteria',
-                          style: theme.textTheme.titleMedium?.copyWith(color: cs.onSurface.withAlpha(160)),
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(color: cs.onSurface.withAlpha(160)),
                         ),
                       ],
                     ),
@@ -335,29 +344,33 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                         side: BorderSide(color: cs.outline.withAlpha(60)),
                       ),
                       child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        onTap: () => _openEdit(context, doc),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        onTap: () => context.push('/estimates/${doc.id}'),
                         leading: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: AppColors.amberDark.withAlpha(20),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.description_rounded, color: AppColors.amberDark, size: 22),
+                          child: const Icon(Icons.description_rounded,
+                              color: AppColors.amberDark, size: 22),
                         ),
                         title: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 doc.documentNumber,
-                                style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15),
+                                style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.bold, fontSize: 15),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.format(doc.grandTotal),
-                              style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.bold, fontSize: 15),
                             ),
                           ],
                         ),
@@ -371,11 +384,14 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                                   children: [
                                     Text(
                                       doc.customerName,
-                                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w500),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    Text(DateFormatter.display(doc.date), style: theme.textTheme.bodySmall),
+                                    Text(DateFormatter.display(doc.date),
+                                        style: theme.textTheme.bodySmall),
                                   ],
                                 ),
                               ),
@@ -384,12 +400,14 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                           ),
                         ),
                         trailing: PopupMenuButton<String>(
-                          icon: Icon(Icons.more_vert_rounded, size: 20, color: cs.onSurface.withAlpha(140)),
+                          icon: Icon(Icons.more_vert_rounded,
+                              size: 20, color: cs.onSurface.withAlpha(140)),
                           onSelected: (val) {
                             if (val == 'pdf') {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => PdfPreviewScreen(documentId: doc.id),
+                                  builder: (_) =>
+                                      PdfPreviewScreen(documentId: doc.id),
                                 ),
                               );
                             } else if (val == 'edit') {
@@ -405,7 +423,8 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                               value: 'pdf',
                               child: Row(
                                 children: [
-                                  Icon(Icons.picture_as_pdf_outlined, size: 18, color: AppColors.amberDark),
+                                  Icon(Icons.picture_as_pdf_outlined,
+                                      size: 18, color: AppColors.amberDark),
                                   SizedBox(width: 8),
                                   Text('Preview / Share PDF'),
                                 ],
@@ -425,9 +444,12 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                               value: 'convert',
                               child: Row(
                                 children: [
-                                  Icon(Icons.transform_rounded, size: 18, color: AppColors.primaryBlue),
+                                  Icon(Icons.transform_rounded,
+                                      size: 18, color: AppColors.primaryBlue),
                                   SizedBox(width: 8),
-                                  Text('Convert to Invoice', style: TextStyle(color: AppColors.primaryBlue)),
+                                  Text('Convert to Invoice',
+                                      style: TextStyle(
+                                          color: AppColors.primaryBlue)),
                                 ],
                               ),
                             ),
@@ -435,9 +457,11 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  Icon(Icons.delete_outline, size: 18, color: cs.error),
+                                  Icon(Icons.delete_outline,
+                                      size: 18, color: cs.error),
                                   const SizedBox(width: 8),
-                                  Text('Delete', style: TextStyle(color: cs.error)),
+                                  Text('Delete',
+                                      style: TextStyle(color: cs.error)),
                                 ],
                               ),
                             ),

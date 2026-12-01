@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import '../app_database.dart';
 import '../tables/documents_table.dart';
 import '../tables/document_line_items_table.dart';
+import '../tables/payments_table.dart';
 
 import '../../services/document_numbering_service.dart';
 
@@ -17,7 +18,7 @@ class DocumentWithLines {
   const DocumentWithLines({required this.document, required this.lineItems});
 }
 
-@DriftAccessor(tables: [Documents, DocumentLineItems])
+@DriftAccessor(tables: [Documents, DocumentLineItems, Payments])
 class DocumentsDao extends DatabaseAccessor<AppDatabase>
     with _$DocumentsDaoMixin {
   DocumentsDao(super.db);
@@ -70,7 +71,8 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Consumes and returns the next document number, while incrementing the sequence counter in BusinessProfile.
-  Future<String> consumeNextDocumentNumber(String type, {DateTime? date}) async {
+  Future<String> consumeNextDocumentNumber(String type,
+      {DateTime? date}) async {
     final profile = await db.businessProfileDao.getProfile();
     final count = await (selectOnly(documents)
           ..addColumns([documents.id.count()])
@@ -135,35 +137,30 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
   // ── Read — Documents ─────────────────────────────────────────────────────────
 
   Future<List<Document>> getAllDocuments() =>
-      (select(documents)
-            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+      (select(documents)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .get();
 
   Stream<List<Document>> watchAllDocuments() =>
-      (select(documents)
-            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+      (select(documents)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
           .watch();
 
-  Future<List<Document>> getDocumentsByType(String type) =>
-      (select(documents)
-            ..where((t) => t.type.equals(type))
-            ..orderBy([(t) => OrderingTerm.desc(t.date)]))
-          .get();
+  Future<List<Document>> getDocumentsByType(String type) => (select(documents)
+        ..where((t) => t.type.equals(type))
+        ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+      .get();
 
-  Stream<List<Document>> watchDocumentsByType(String type) =>
-      (select(documents)
-            ..where((t) => t.type.equals(type))
-            ..orderBy([(t) => OrderingTerm.desc(t.date)]))
-          .watch();
+  Stream<List<Document>> watchDocumentsByType(String type) => (select(documents)
+        ..where((t) => t.type.equals(type))
+        ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+      .watch();
 
   Future<Document?> getDocumentById(int id) =>
       (select(documents)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   /// Returns the document together with all its line items.
   Future<DocumentWithLines?> getDocumentWithLines(int id) async {
-    final doc =
-        await (select(documents)..where((t) => t.id.equals(id)))
-            .getSingleOrNull();
+    final doc = await (select(documents)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
     if (doc == null) return null;
     final lines = await (select(documentLineItems)
           ..where((t) => t.documentId.equals(id))
@@ -237,9 +234,8 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
       DateTime start, DateTime end) async {
     // Fetch all invoices, then filter in Dart — consistent with how
     // salesReportProvider does it (avoids Drift DateTime column method gaps).
-    final allInvoices = await (select(documents)
-          ..where((d) => d.type.equals('invoice')))
-        .get();
+    final allInvoices =
+        await (select(documents)..where((d) => d.type.equals('invoice'))).get();
 
     final filtered = allInvoices.where((d) {
       return d.date.isAfter(start.subtract(const Duration(seconds: 1))) &&
@@ -326,8 +322,8 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteDocument(int id) async {
     return db.transaction(() async {
-      await (delete(documentLineItems)
-            ..where((t) => t.documentId.equals(id)))
+      await (delete(payments)..where((t) => t.documentId.equals(id))).go();
+      await (delete(documentLineItems)..where((t) => t.documentId.equals(id)))
           .go();
       return (delete(documents)..where((t) => t.id.equals(id))).go();
     });

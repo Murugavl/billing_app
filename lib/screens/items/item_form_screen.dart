@@ -31,7 +31,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   late final TextEditingController _priceController;
   late final TextEditingController _taxController;
 
-  static const List<String> _standardUnits = ['Pcs', 'Nos', 'Kg', 'Ltr', 'Hrs', 'Box', 'Set', 'Custom'];
+  static const List<String> _standardUnits = [
+    'Pcs',
+    'Nos',
+    'Kg',
+    'Ltr',
+    'Hrs',
+    'Box',
+    'Set',
+    'Custom'
+  ];
   static const List<double> _standardTaxes = [0.0, 5.0, 12.0, 18.0, 28.0];
 
   late String _selectedUnit;
@@ -99,7 +108,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final unit = _isCustomUnit ? _customUnitController.text.trim() : _selectedUnit;
+    final unit =
+        _isCustomUnit ? _customUnitController.text.trim() : _selectedUnit;
     if (_isCustomUnit && unit.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a custom unit name')),
@@ -126,7 +136,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     try {
       final dao = ref.read(itemsDaoProvider);
       final name = _nameController.text.trim();
-      final hsn = _hsnController.text.trim().isEmpty ? null : _hsnController.text.trim();
+      final hsn = _hsnController.text.trim().isEmpty
+          ? null
+          : _hsnController.text.trim();
 
       if (_isEditing) {
         final companion = widget.item!.toCompanion(true).copyWith(
@@ -154,10 +166,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing ? 'Item updated successfully' : 'Item added successfully'),
+            content: Text(_isEditing
+                ? 'Item updated successfully'
+                : 'Item added successfully'),
             backgroundColor: const Color(0xFF38A169),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             margin: const EdgeInsets.all(12),
           ),
         );
@@ -184,7 +199,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Item / Service' : 'Add New Item / Service'),
+        title:
+            Text(_isEditing ? 'Edit Item / Service' : 'Add New Item / Service'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -217,7 +233,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                     hint: 'e.g. Aqua Queen, Water Pump Service',
                     isRequired: true,
                     textCapitalization: TextCapitalization.words,
-                    validator: (v) => Validators.required(v, label: 'Item name'),
+                    validator: (v) =>
+                        Validators.required(v, label: 'Item name'),
                   ),
                   const FieldGap(),
                   AppTextField(
@@ -260,9 +277,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<int?>(
-                        value: _preferredVendorId,
+                        initialValue: _preferredVendorId,
                         decoration: const InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 12),
                           hintText: 'Select preferred vendor (optional)',
                         ),
                         items: [
@@ -277,7 +295,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                             ),
                           ),
                         ],
-                        onChanged: (val) => setState(() => _preferredVendorId = val),
+                        onChanged: (val) =>
+                            setState(() => _preferredVendorId = val),
                       ),
                       if (suppliers.isEmpty)
                         Padding(
@@ -303,11 +322,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           controller: _priceController,
                           hint: '0.00',
                           isRequired: true,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d{0,2}')),
                           ],
-                          validator: (v) => Validators.required(v, label: 'Price'),
+                          validator: (v) =>
+                              Validators.required(v, label: 'Price'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -325,17 +347,22 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                     color: cs.onSurface.withAlpha(200),
                                   ),
                                 ),
-                                Text(' *', style: TextStyle(color: cs.error, fontWeight: FontWeight.bold)),
+                                Text(' *',
+                                    style: TextStyle(
+                                        color: cs.error,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 6),
                             DropdownButtonFormField<String>(
                               initialValue: _selectedUnit,
                               decoration: const InputDecoration(
-                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 12),
                               ),
                               items: _standardUnits.map((u) {
-                                return DropdownMenuItem(value: u, child: Text(u));
+                                return DropdownMenuItem(
+                                    value: u, child: Text(u));
                               }).toList(),
                               onChanged: (val) {
                                 if (val != null) {
@@ -381,7 +408,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                             DropdownButtonFormField<double?>(
                               initialValue: _isCustomTax ? -1 : _selectedTax,
                               decoration: const InputDecoration(
-                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 12),
                               ),
                               items: [
                                 const DropdownMenuItem<double?>(
@@ -407,7 +435,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                   } else {
                                     _isCustomTax = false;
                                     _selectedTax = val;
-                                    _taxController.text = val != null ? val.toStringAsFixed(1) : '';
+                                    _taxController.text = val != null
+                                        ? val.toStringAsFixed(1)
+                                        : '';
                                   }
                                 });
                               },
@@ -422,7 +452,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                             label: 'Custom Tax %',
                             controller: _taxController,
                             hint: 'e.g. 18.0',
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                           ),
                         ),
                       ],
@@ -440,12 +471,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
                         )
                       : const Icon(Icons.check_circle_rounded),
                   label: Text(
                     _isEditing ? 'Update Item' : 'Save Item',
-                    style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.inter(
+                        fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

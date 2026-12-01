@@ -9,10 +9,12 @@ import '../utils/date_formatter.dart';
 
 class CsvService {
   /// Export Sales Report to CSV
-  static Future<void> shareSalesReport(List<Document> invoices, String rangeLabel) async {
+  static Future<void> shareSalesReport(
+      List<Document> invoices, String rangeLabel) async {
     final buffer = StringBuffer();
     buffer.writeln('Sales Report ($rangeLabel)');
-    buffer.writeln('Invoice Number,Date,Customer Name,Customer GSTIN,Grand Total,Status');
+    buffer.writeln(
+        'Invoice Number,Date,Customer Name,Customer GSTIN,Grand Total,Status');
 
     for (final doc in invoices) {
       final line = [
@@ -30,10 +32,12 @@ class CsvService {
   }
 
   /// Export Purchase Report to CSV
-  static Future<void> sharePurchaseReport(List<PurchaseBill> bills, String rangeLabel) async {
+  static Future<void> sharePurchaseReport(
+      List<PurchaseBill> bills, String rangeLabel) async {
     final buffer = StringBuffer();
     buffer.writeln('Purchase Report ($rangeLabel)');
-    buffer.writeln('Bill Number,Date,Supplier ID,Subtotal,Total Tax,Grand Total,Amount Paid,Balance Due,Status');
+    buffer.writeln(
+        'Bill Number,Date,Supplier ID,Subtotal,Total Tax,Grand Total,Amount Paid,Balance Due,Status');
 
     for (final bill in bills) {
       final line = [
@@ -54,10 +58,12 @@ class CsvService {
   }
 
   /// Export Outstanding Payments Report to CSV
-  static Future<void> shareOutstandingReport(List<OutstandingCustomerReport> report) async {
+  static Future<void> shareOutstandingReport(
+      List<OutstandingCustomerReport> report) async {
     final buffer = StringBuffer();
     buffer.writeln('Outstanding Payments Report');
-    buffer.writeln('Customer Name,Phone,Unpaid Invoices Count,Total Outstanding (INR)');
+    buffer.writeln(
+        'Customer Name,Phone,Unpaid Invoices Count,Total Outstanding (INR)');
 
     for (final item in report) {
       final line = [
@@ -73,7 +79,8 @@ class CsvService {
   }
 
   /// Export Top Customers Report to CSV
-  static Future<void> shareTopCustomersReport(List<CustomerRevenue> report) async {
+  static Future<void> shareTopCustomersReport(
+      List<CustomerRevenue> report) async {
     final buffer = StringBuffer();
     buffer.writeln('Top Customers Revenue Report');
     buffer.writeln('Customer Name,Phone,Invoices Count,Total Revenue (INR)');
@@ -124,10 +131,11 @@ class CsvService {
     final file = File('${tempDir.path}/$filename');
     await file.writeAsString(csvContent);
 
-    // ignore: deprecated_member_use
-    await Share.shareXFiles(
-      [XFile(file.path)],
-      subject: 'Billing Report: $filename',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: 'Billing Report: $filename',
+      ),
     );
   }
 }

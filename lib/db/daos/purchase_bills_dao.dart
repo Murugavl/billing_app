@@ -35,7 +35,13 @@ class SalesVsPurchasesSummary {
 }
 
 @DriftAccessor(
-  tables: [PurchaseBills, PurchaseLineItems, PurchasePayments, Documents, Items],
+  tables: [
+    PurchaseBills,
+    PurchaseLineItems,
+    PurchasePayments,
+    Documents,
+    Items
+  ],
 )
 class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
     with _$PurchaseBillsDaoMixin {
@@ -105,23 +111,31 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
   // ── Read Purchase Bills ──────────────────────────────────────────────────────
 
   Future<List<PurchaseBill>> getAllPurchaseBills() =>
-      (select(purchaseBills)..orderBy([(t) => OrderingTerm.desc(t.date)])).get();
+      (select(purchaseBills)..orderBy([(t) => OrderingTerm.desc(t.date)]))
+          .get();
 
   Stream<List<PurchaseBill>> watchAllPurchaseBills() =>
-      (select(purchaseBills)..orderBy([(t) => OrderingTerm.desc(t.date)])).watch();
+      (select(purchaseBills)..orderBy([(t) => OrderingTerm.desc(t.date)]))
+          .watch();
 
   Future<PurchaseBillWithLines?> getPurchaseBillWithLines(int id) async {
-    final bill = await (select(purchaseBills)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final bill = await (select(purchaseBills)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
     if (bill == null) return null;
-    final lines = await (select(purchaseLineItems)..where((t) => t.purchaseBillId.equals(id))).get();
+    final lines = await (select(purchaseLineItems)
+          ..where((t) => t.purchaseBillId.equals(id)))
+        .get();
     return PurchaseBillWithLines(bill: bill, lineItems: lines);
   }
 
   Stream<PurchaseBillWithLines?> watchPurchaseBillWithLines(int id) {
-    final billStream = (select(purchaseBills)..where((t) => t.id.equals(id))).watchSingleOrNull();
+    final billStream = (select(purchaseBills)..where((t) => t.id.equals(id)))
+        .watchSingleOrNull();
     return billStream.asyncMap((bill) async {
       if (bill == null) return null;
-      final lines = await (select(purchaseLineItems)..where((t) => t.purchaseBillId.equals(id))).get();
+      final lines = await (select(purchaseLineItems)
+            ..where((t) => t.purchaseBillId.equals(id)))
+          .get();
       return PurchaseBillWithLines(bill: bill, lineItems: lines);
     });
   }
@@ -174,7 +188,8 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
           lineCompanion.copyWith(purchaseBillId: Value(billId)),
         );
         // Auto-update preferred vendor on the catalog item (most-recent purchase wins)
-        final lineItemId = lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
+        final lineItemId =
+            lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
         if (lineItemId != null) {
           await db.itemsDao.updatePreferredVendor(
             itemId: lineItemId,
@@ -208,13 +223,16 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
       final updated = await update(purchaseBills).replace(billCompanion);
 
       // Re-replace line items
-      await (delete(purchaseLineItems)..where((t) => t.purchaseBillId.equals(billId))).go();
+      await (delete(purchaseLineItems)
+            ..where((t) => t.purchaseBillId.equals(billId)))
+          .go();
       for (final lineCompanion in lineItemsCompanions) {
         await into(purchaseLineItems).insert(
           lineCompanion.copyWith(purchaseBillId: Value(billId)),
         );
         // Auto-update preferred vendor on the catalog item (most-recent purchase wins)
-        final lineItemId = lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
+        final lineItemId =
+            lineCompanion.itemId.present ? lineCompanion.itemId.value : null;
         if (lineItemId != null) {
           await db.itemsDao.updatePreferredVendor(
             itemId: lineItemId,
@@ -228,8 +246,9 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<int> deletePurchaseBill(int id) =>
-      (delete(purchaseBills)..where((t) => t.id.equals(id))).go();
+  Future<int> deletePurchaseBill(int id) => transaction(
+        () => (delete(purchaseBills)..where((t) => t.id.equals(id))).go(),
+      );
 
   // ── Payments ─────────────────────────────────────────────────────────────────
 
@@ -252,7 +271,9 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
       );
 
       // Recalculate bill status & balance
-      final bill = await (select(purchaseBills)..where((t) => t.id.equals(billId))).getSingle();
+      final bill = await (select(purchaseBills)
+            ..where((t) => t.id.equals(billId)))
+          .getSingle();
       final totalPaid = await (selectOnly(purchasePayments)
             ..addColumns([purchasePayments.amount.sum()])
             ..where(purchasePayments.purchaseBillId.equals(billId)))
@@ -260,7 +281,8 @@ class PurchaseBillsDao extends DatabaseAccessor<AppDatabase>
           .getSingle();
 
       final newAmountPaid = totalPaid ?? 0.0;
-      final newBalanceDue = (bill.grandTotal - newAmountPaid).clamp(0.0, double.infinity);
+      final newBalanceDue =
+          (bill.grandTotal - newAmountPaid).clamp(0.0, double.infinity);
 
       String newStatus = 'unpaid';
       if (newBalanceDue <= 0.001) {

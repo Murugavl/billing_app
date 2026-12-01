@@ -43,11 +43,13 @@ class LineItemData {
     this.vendorName,
   });
 
-  double get subtotal => double.parse((quantity * pricePerUnit).toStringAsFixed(2));
+  double get subtotal =>
+      double.parse((quantity * pricePerUnit).toStringAsFixed(2));
 
   double get calculatedDiscountAmount {
     if (isPercentDiscount) {
-      return double.parse((subtotal * (discountPercent / 100)).toStringAsFixed(2));
+      return double.parse(
+          (subtotal * (discountPercent / 100)).toStringAsFixed(2));
     } else {
       return discountAmount;
     }
@@ -58,15 +60,19 @@ class LineItemData {
     if (isPercentDiscount) {
       return discountPercent;
     } else {
-      return double.parse(((discountAmount / subtotal) * 100).toStringAsFixed(3));
+      return double.parse(
+          ((discountAmount / subtotal) * 100).toStringAsFixed(3));
     }
   }
 
-  double get taxableAmount => double.parse((subtotal - calculatedDiscountAmount).toStringAsFixed(2));
+  double get taxableAmount =>
+      double.parse((subtotal - calculatedDiscountAmount).toStringAsFixed(2));
 
-  double get taxAmount => double.parse((taxableAmount * (taxPercent / 100)).toStringAsFixed(2));
+  double get taxAmount =>
+      double.parse((taxableAmount * (taxPercent / 100)).toStringAsFixed(2));
 
-  double get lineTotal => double.parse((taxableAmount + taxAmount).toStringAsFixed(2));
+  double get lineTotal =>
+      double.parse((taxableAmount + taxAmount).toStringAsFixed(2));
 }
 
 class LineItemDialog extends ConsumerStatefulWidget {
@@ -106,7 +112,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
     super.initState();
     _catalogSearchController = TextEditingController();
     _catalogSearchController.addListener(() {
-      setState(() => _catalogQuery = _catalogSearchController.text.trim().toLowerCase());
+      setState(() =>
+          _catalogQuery = _catalogSearchController.text.trim().toLowerCase());
     });
 
     final init = widget.initialLine;
@@ -117,7 +124,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
     _qtyController = TextEditingController(
       text: init != null ? init.quantity.toString() : '',
     );
-    _unitController = TextEditingController(text: init?.unit ?? (_itemType == 'service' ? 'Service' : 'Pcs'));
+    _unitController = TextEditingController(
+        text: init?.unit ?? (_itemType == 'service' ? 'Service' : 'Pcs'));
     _priceController = TextEditingController(
       text: init != null ? init.pricePerUnit.toStringAsFixed(2) : '',
     );
@@ -163,7 +171,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
     Supplier? preferredSupplier;
     if (item.preferredVendorId != null) {
       try {
-        preferredSupplier = allSuppliers.firstWhere((s) => s.id == item.preferredVendorId);
+        preferredSupplier =
+            allSuppliers.firstWhere((s) => s.id == item.preferredVendorId);
       } catch (_) {
         preferredSupplier = null;
       }
@@ -187,7 +196,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
 
   LineItemData _buildLineData() {
     final isService = _itemType == 'service';
-    final qty = isService ? 1.0 : (double.tryParse(_qtyController.text.trim()) ?? 1.0);
+    final qty =
+        isService ? 1.0 : (double.tryParse(_qtyController.text.trim()) ?? 1.0);
     final price = double.tryParse(_priceController.text.trim()) ?? 0.0;
     final discVal = double.tryParse(_discountController.text.trim()) ?? 0.0;
     final tax = double.tryParse(_taxController.text.trim()) ?? 0.0;
@@ -196,9 +206,15 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
       itemId: _selectedItemId,
       itemType: _itemType,
       itemName: _nameController.text.trim(),
-      hsnSacCode: _hsnController.text.trim().isEmpty ? null : _hsnController.text.trim(),
+      hsnSacCode: _hsnController.text.trim().isEmpty
+          ? null
+          : _hsnController.text.trim(),
       quantity: qty,
-      unit: isService ? 'Service' : (_unitController.text.trim().isEmpty ? 'Pcs' : _unitController.text.trim()),
+      unit: isService
+          ? 'Service'
+          : (_unitController.text.trim().isEmpty
+              ? 'Pcs'
+              : _unitController.text.trim()),
       pricePerUnit: price,
       isPercentDiscount: _isPercentDiscount,
       discountPercent: _isPercentDiscount ? discVal : 0.0,
@@ -232,8 +248,11 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    widget.initialLine == null ? 'Add Line Item' : 'Edit Line Item',
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                    widget.initialLine == null
+                        ? 'Add Line Item'
+                        : 'Edit Line Item',
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded),
@@ -260,7 +279,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: TextButton.icon(
-                          onPressed: () => setState(() => _showCatalogPicker = false),
+                          onPressed: () =>
+                              setState(() => _showCatalogPicker = false),
                           icon: const Icon(Icons.edit_note_rounded, size: 18),
                           label: const Text('Custom / Manual Entry'),
                         ),
@@ -271,35 +291,41 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                 const SizedBox(height: 8),
                 Expanded(
                   child: asyncItems.when(
-                    loading: () => const Center(child: CircularProgressIndicator()),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                     error: (err, _) => Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.error_outline_rounded, size: 36, color: Colors.red),
+                          const Icon(Icons.error_outline_rounded,
+                              size: 36, color: Colors.red),
                           const SizedBox(height: 8),
                           Text('Error loading catalog: $err'),
                           const SizedBox(height: 12),
                           ElevatedButton(
-                            onPressed: () => setState(() => _showCatalogPicker = false),
+                            onPressed: () =>
+                                setState(() => _showCatalogPicker = false),
                             child: const Text('Enter Manually'),
                           ),
                         ],
                       ),
                     ),
                     data: (allItems) {
-                      debugPrint('[LineItemDialog] Catalog item count from DB: ${allItems.length}');
+                      debugPrint(
+                          '[LineItemDialog] Catalog item count from DB: ${allItems.length}');
                       if (allItems.isEmpty) {
                         return Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.inventory_2_outlined, size: 40, color: Colors.grey),
+                              const Icon(Icons.inventory_2_outlined,
+                                  size: 40, color: Colors.grey),
                               const SizedBox(height: 8),
                               const Text('No items in catalog'),
                               const SizedBox(height: 12),
                               ElevatedButton(
-                                onPressed: () => setState(() => _showCatalogPicker = false),
+                                onPressed: () =>
+                                    setState(() => _showCatalogPicker = false),
                                 child: const Text('Enter Manually'),
                               ),
                             ],
@@ -309,9 +335,15 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
 
                       final filtered = allItems.where((item) {
                         if (_catalogQuery.isEmpty) return true;
-                        final nameMatch = item.name.toLowerCase().contains(_catalogQuery);
-                        final hsnMatch = item.hsnSacCode?.toLowerCase().contains(_catalogQuery) ?? false;
-                        final unitMatch = item.defaultUnit.toLowerCase().contains(_catalogQuery);
+                        final nameMatch =
+                            item.name.toLowerCase().contains(_catalogQuery);
+                        final hsnMatch = item.hsnSacCode
+                                ?.toLowerCase()
+                                .contains(_catalogQuery) ??
+                            false;
+                        final unitMatch = item.defaultUnit
+                            .toLowerCase()
+                            .contains(_catalogQuery);
                         return nameMatch || hsnMatch || unitMatch;
                       }).toList();
 
@@ -323,14 +355,18 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                               controller: _catalogSearchController,
                               decoration: InputDecoration(
                                 hintText: 'Search catalog items...',
-                                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                                prefixIcon:
+                                    const Icon(Icons.search_rounded, size: 18),
                                 suffixIcon: _catalogQuery.isNotEmpty
                                     ? IconButton(
-                                        icon: const Icon(Icons.clear_rounded, size: 18),
-                                        onPressed: () => _catalogSearchController.clear(),
+                                        icon: const Icon(Icons.clear_rounded,
+                                            size: 18),
+                                        onPressed: () =>
+                                            _catalogSearchController.clear(),
                                       )
                                     : null,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
                                 isDense: true,
                               ),
                             ),
@@ -345,11 +381,14 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                         children: [
                                           const Text(
                                             'No matching items found',
-                                            style: TextStyle(color: Colors.grey),
+                                            style:
+                                                TextStyle(color: Colors.grey),
                                           ),
                                           const SizedBox(height: 8),
                                           TextButton(
-                                            onPressed: () => _catalogSearchController.clear(),
+                                            onPressed: () =>
+                                                _catalogSearchController
+                                                    .clear(),
                                             child: const Text('Clear search'),
                                           ),
                                         ],
@@ -358,7 +397,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                   )
                                 : ListView.separated(
                                     itemCount: filtered.length,
-                                    separatorBuilder: (_, __) => const Divider(height: 1),
+                                    separatorBuilder: (_, __) =>
+                                        const Divider(height: 1),
                                     itemBuilder: (ctx, idx) {
                                       final item = filtered[idx];
                                       // Lookup preferred vendor name for catalog subtitle
@@ -366,15 +406,22 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                       if (item.preferredVendorId != null) {
                                         try {
                                           vendorHint = allSuppliers
-                                              .firstWhere((s) => s.id == item.preferredVendorId)
+                                              .firstWhere((s) =>
+                                                  s.id ==
+                                                  item.preferredVendorId)
                                               .name;
                                         } catch (_) {}
                                       }
                                       return ListTile(
-                                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                        title: Text(item.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 8),
+                                        title: Text(item.name,
+                                            style: GoogleFonts.inter(
+                                                fontWeight: FontWeight.w600)),
                                         subtitle: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               '${CurrencyFormatter.format(item.defaultPrice)} / ${item.defaultUnit}'
@@ -384,15 +431,20 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                             if (vendorHint != null)
                                               Text(
                                                 '📦 $vendorHint',
-                                                style: theme.textTheme.bodySmall?.copyWith(
-                                                  color: cs.primary.withAlpha(180),
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color:
+                                                      cs.primary.withAlpha(180),
                                                   fontStyle: FontStyle.italic,
                                                 ),
                                               ),
                                           ],
                                         ),
-                                        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                                        onTap: () => _populateFromCatalog(item, allSuppliers),
+                                        trailing: const Icon(
+                                            Icons.arrow_forward_ios_rounded,
+                                            size: 14),
+                                        onTap: () => _populateFromCatalog(
+                                            item, allSuppliers),
                                       );
                                     },
                                   ),
@@ -426,8 +478,10 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerRight,
                                   child: TextButton.icon(
-                                    onPressed: () => setState(() => _showCatalogPicker = true),
-                                    icon: const Icon(Icons.search_rounded, size: 16),
+                                    onPressed: () => setState(
+                                        () => _showCatalogPicker = true),
+                                    icon: const Icon(Icons.search_rounded,
+                                        size: 16),
                                     label: const Text('Pick from Catalog'),
                                   ),
                                 ),
@@ -447,7 +501,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                   ButtonSegment(
                                     value: 'product',
                                     label: Text('Product'),
-                                    icon: Icon(Icons.inventory_2_outlined, size: 16),
+                                    icon: Icon(Icons.inventory_2_outlined,
+                                        size: 16),
                                   ),
                                   ButtonSegment(
                                     value: 'service',
@@ -462,7 +517,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                     if (_itemType == 'service') {
                                       _unitController.text = 'Service';
                                       _qtyController.text = '1';
-                                    } else if (_unitController.text == 'Service') {
+                                    } else if (_unitController.text ==
+                                        'Service') {
                                       _unitController.text = 'Pcs';
                                     }
                                   });
@@ -472,12 +528,18 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                           ),
                           const FieldGap(),
                           AppTextField(
-                            label: _itemType == 'service' ? 'Description' : 'Item / Service Name',
+                            label: _itemType == 'service'
+                                ? 'Description'
+                                : 'Item / Service Name',
                             controller: _nameController,
                             isRequired: true,
-                            hint: _itemType == 'service' ? 'e.g. Service charges' : 'e.g. Aqua Queen',
+                            hint: _itemType == 'service'
+                                ? 'e.g. Service charges'
+                                : 'e.g. Aqua Queen',
                             validator: (v) => v == null || v.trim().isEmpty
-                                ? (_itemType == 'service' ? 'Description required' : 'Item name required')
+                                ? (_itemType == 'service'
+                                    ? 'Description required'
+                                    : 'Item name required')
                                 : null,
                           ),
                           const FieldGap(),
@@ -520,13 +582,17 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                               controller: _priceController,
                               isRequired: true,
                               hint: '0.00',
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
                               onChanged: (_) => setState(() {}),
                               validator: (v) {
                                 final str = (v ?? '').trim();
                                 if (str.isEmpty) return 'Amount required';
                                 final val = double.tryParse(str);
-                                if (val == null || val < 0) return 'Invalid amount';
+                                if (val == null || val < 0) {
+                                  return 'Invalid amount';
+                                }
                                 return null;
                               },
                             ),
@@ -539,13 +605,17 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                     controller: _qtyController,
                                     isRequired: true,
                                     hint: '1',
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
                                     onChanged: (_) => setState(() {}),
                                     validator: (v) {
                                       final str = (v ?? '').trim();
                                       if (str.isEmpty) return null;
                                       final val = double.tryParse(str);
-                                      if (val == null || val <= 0) return 'Must be > 0';
+                                      if (val == null || val <= 0) {
+                                        return 'Must be > 0';
+                                      }
                                       return null;
                                     },
                                   ),
@@ -557,13 +627,17 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                     controller: _priceController,
                                     isRequired: true,
                                     hint: '0.00',
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
                                     onChanged: (_) => setState(() {}),
                                     validator: (v) {
                                       final str = (v ?? '').trim();
                                       if (str.isEmpty) return null;
                                       final val = double.tryParse(str);
-                                      if (val == null || val < 0) return 'Invalid price';
+                                      if (val == null || val < 0) {
+                                        return 'Invalid price';
+                                      }
                                       return null;
                                     },
                                   ),
@@ -578,10 +652,13 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                             children: [
                               Expanded(
                                 child: AppTextField(
-                                  label: 'Discount (${_isPercentDiscount ? "%" : "₹"})',
+                                  label:
+                                      'Discount (${_isPercentDiscount ? "%" : "₹"})',
                                   controller: _discountController,
                                   hint: '0',
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                          decimal: true),
                                   onChanged: (_) => setState(() {}),
                                 ),
                               ),
@@ -590,8 +667,10 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                 padding: const EdgeInsets.only(top: 20),
                                 child: SegmentedButton<bool>(
                                   segments: const [
-                                    ButtonSegment(value: true, label: Text('%')),
-                                    ButtonSegment(value: false, label: Text('₹')),
+                                    ButtonSegment(
+                                        value: true, label: Text('%')),
+                                    ButtonSegment(
+                                        value: false, label: Text('₹')),
                                   ],
                                   selected: {_isPercentDiscount},
                                   onSelectionChanged: (val) {
@@ -611,7 +690,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                             label: 'Tax % (GST)',
                             controller: _taxController,
                             hint: '0',
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             onChanged: (_) => setState(() {}),
                           ),
                           const FieldGap(),
@@ -637,7 +717,8 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                               decoration: BoxDecoration(
                                 color: cs.primaryContainer.withAlpha(80),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: cs.primary.withAlpha(60)),
+                                border:
+                                    Border.all(color: cs.primary.withAlpha(60)),
                               ),
                               child: Column(
                                 children: [
@@ -645,27 +726,33 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                                     label: data.itemType == 'service'
                                         ? 'Subtotal (${CurrencyFormatter.format(data.pricePerUnit)})'
                                         : 'Subtotal (${data.quantity} × ${CurrencyFormatter.format(data.pricePerUnit)})',
-                                    value: CurrencyFormatter.format(data.subtotal),
+                                    value:
+                                        CurrencyFormatter.format(data.subtotal),
                                   ),
                                   if (data.calculatedDiscountAmount > 0)
                                     _CalcRow(
-                                      label: 'Discount (${data.calculatedDiscountPercent.toStringAsFixed(3)}%)',
-                                      value: '- ${CurrencyFormatter.format(data.calculatedDiscountAmount)}',
+                                      label:
+                                          'Discount (${data.calculatedDiscountPercent.toStringAsFixed(3)}%)',
+                                      value:
+                                          '- ${CurrencyFormatter.format(data.calculatedDiscountAmount)}',
                                       color: Colors.green.shade700,
                                     ),
                                   _CalcRow(
                                     label: 'Taxable Amount',
-                                    value: CurrencyFormatter.format(data.taxableAmount),
+                                    value: CurrencyFormatter.format(
+                                        data.taxableAmount),
                                   ),
                                   if (data.taxAmount > 0)
                                     _CalcRow(
                                       label: 'Tax (${data.taxPercent}%)',
-                                      value: '+ ${CurrencyFormatter.format(data.taxAmount)}',
+                                      value:
+                                          '+ ${CurrencyFormatter.format(data.taxAmount)}',
                                     ),
                                   const Divider(height: 12),
                                   _CalcRow(
                                     label: 'Line Total',
-                                    value: CurrencyFormatter.format(data.lineTotal),
+                                    value: CurrencyFormatter.format(
+                                        data.lineTotal),
                                     isBold: true,
                                   ),
                                 ],
@@ -688,7 +775,9 @@ class _LineItemDialogState extends ConsumerState<LineItemDialog> {
                       }
                     },
                     child: Text(
-                      widget.initialLine == null ? 'Add Line Item' : 'Update Line Item',
+                      widget.initialLine == null
+                          ? 'Add Line Item'
+                          : 'Update Line Item',
                       style: GoogleFonts.inter(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -725,7 +814,8 @@ class _VendorDropdown extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.local_shipping_outlined, size: 14, color: cs.onSurface.withAlpha(160)),
+            Icon(Icons.local_shipping_outlined,
+                size: 14, color: cs.onSurface.withAlpha(160)),
             const SizedBox(width: 4),
             Text(
               'Vendor / Dealer',
@@ -756,18 +846,21 @@ class _VendorDropdown extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<int?>(
-          value: selectedVendorId,
+          initialValue: selectedVendorId,
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             hintText: 'Select vendor (optional)',
-            hintStyle: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withAlpha(120)),
+            hintStyle: GoogleFonts.inter(
+                fontSize: 13, color: cs.onSurface.withAlpha(120)),
           ),
           items: [
             DropdownMenuItem<int?>(
               value: null,
               child: Text(
                 'None / Unknown',
-                style: GoogleFonts.inter(fontSize: 13, color: cs.onSurface.withAlpha(160)),
+                style: GoogleFonts.inter(
+                    fontSize: 13, color: cs.onSurface.withAlpha(160)),
               ),
             ),
             ...suppliers.map(

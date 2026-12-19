@@ -1,4 +1,4 @@
-// Table: documents (covers both invoices and estimates via type enum)
+// Table: documents (invoices, estimates, and delivery challans)
 import 'package:drift/drift.dart';
 
 /// Stored as TEXT in SQLite; validated at the Dart layer.
@@ -12,7 +12,7 @@ class Documents extends Table {
   /// Managed by the DAO (per-type sequence counter).
   TextColumn get documentNumber => text().withLength(min: 1, max: 50)();
 
-  /// 'invoice' | 'estimate'
+  /// 'invoice' | 'estimate' | 'challan'
   TextColumn get type => text().withLength(min: 1, max: 10)();
 
   /// FK → customers.id — nullable (walk-in / ad-hoc customer)
@@ -29,14 +29,10 @@ class Documents extends Table {
   TextColumn get placeOfSupply => text().nullable()();
 
   // ── Financials ──────────────────────────────────────────────────────────────
-  RealColumn get subtotal =>
-      real().withDefault(const Constant(0.0))();
-  RealColumn get totalDiscount =>
-      real().withDefault(const Constant(0.0))();
-  RealColumn get totalTax =>
-      real().withDefault(const Constant(0.0))();
-  RealColumn get grandTotal =>
-      real().withDefault(const Constant(0.0))();
+  RealColumn get subtotal => real().withDefault(const Constant(0.0))();
+  RealColumn get totalDiscount => real().withDefault(const Constant(0.0))();
+  RealColumn get totalTax => real().withDefault(const Constant(0.0))();
+  RealColumn get grandTotal => real().withDefault(const Constant(0.0))();
 
   /// Applicable to invoices only; null for estimates.
   RealColumn get amountReceived => real().nullable()();
@@ -46,8 +42,7 @@ class Documents extends Table {
   TextColumn get amountInWords => text().nullable()();
 
   /// See status values above. Default 'draft' for both types.
-  TextColumn get status =>
-      text().withDefault(const Constant('draft'))();
+  TextColumn get status => text().withDefault(const Constant('draft'))();
 
   TextColumn get notes => text().nullable()();
 
@@ -55,8 +50,6 @@ class Documents extends Table {
   BoolColumn get includeBankDetails =>
       boolean().withDefault(const Constant(true))();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get updatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

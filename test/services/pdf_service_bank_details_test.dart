@@ -70,7 +70,9 @@ void main() {
       expect(pdfBytes.length, greaterThan(100));
     });
 
-    test('PDF generates successfully without bank details when includeBankDetails is false', () async {
+    test(
+        'PDF generates successfully without bank details when includeBankDetails is false',
+        () async {
       final doc = Document(
         id: 2,
         documentNumber: 'INV-0002',
@@ -96,7 +98,35 @@ void main() {
       expect(pdfBytes.length, greaterThan(100));
     });
 
-    test('DAO persists includeBankDetails flag and BusinessProfile defaults correctly', () async {
+    test('Delivery challan PDF generates with its non-financial layout',
+        () async {
+      final doc = Document(
+        id: 3,
+        documentNumber: 'DC-0001',
+        type: 'challan',
+        customerName: 'Acme Corp',
+        date: DateTime(2026, 8, 26),
+        subtotal: 0,
+        totalDiscount: 0,
+        totalTax: 0,
+        grandTotal: 0,
+        includeBankDetails: true,
+        status: 'draft',
+        createdAt: DateTime(2026, 8, 26),
+        updatedAt: DateTime(2026, 8, 26),
+      );
+      final pdfBytes = await PdfService.generateDocumentPdf(
+        documentWithLines: DocumentWithLines(document: doc, lineItems: []),
+        profile: profile,
+      );
+
+      expect(pdfBytes, isNotEmpty);
+      expect(pdfBytes.length, greaterThan(100));
+    });
+
+    test(
+        'DAO persists includeBankDetails flag and BusinessProfile defaults correctly',
+        () async {
       await database.businessProfileDao.upsertProfile(
         const BusinessProfileCompanion(
           businessName: Value('Ponsri Enterprises'),

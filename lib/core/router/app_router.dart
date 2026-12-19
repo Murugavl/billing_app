@@ -16,6 +16,8 @@ import '../../screens/estimates/estimate_detail_screen.dart';
 import '../../screens/purchases/purchases_list_screen.dart';
 import '../../screens/purchases/purchase_bill_form_screen.dart';
 import '../../screens/purchases/purchase_bill_detail_screen.dart';
+import '../../screens/delivery_challans/delivery_challans_screen.dart';
+import '../../screens/delivery_challans/delivery_challan_form_screen.dart';
 import '../../screens/suppliers/suppliers_list_screen.dart';
 import '../../screens/more/more_screen.dart';
 import '../../screens/settings/settings_screen.dart';
@@ -39,6 +41,8 @@ abstract final class AppRoutes {
   static const purchases = '/purchases';
   static const newPurchase = '/purchases/new';
   static const purchaseDetail = '/purchases/:id';
+  static const deliveryChallans = '/delivery-challans';
+  static const newDeliveryChallan = '/delivery-challans/new';
   static const suppliers = '/suppliers';
   static const more = '/more';
   static const settings = '/settings';
@@ -112,6 +116,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.newPurchase,
         name: 'newPurchase',
         builder: (context, state) => const PurchaseBillFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.deliveryChallans,
+        name: 'deliveryChallans',
+        builder: (context, state) => const DeliveryChallansScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.newDeliveryChallan,
+        name: 'newDeliveryChallan',
+        builder: (context, state) => const DeliveryChallanFormScreen(),
       ),
 
       // ── Purchase Detail ────────────────────────────────────────────────────

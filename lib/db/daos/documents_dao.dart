@@ -35,6 +35,10 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
         .getSingle();
     final docCount = (count ?? 0) + 1;
 
+    if (type == 'challan') {
+      return 'DC-${docCount.toString().padLeft(4, '0')}';
+    }
+
     if (type == 'invoice') {
       final prefix = profile?.invoiceNumberPrefix ?? 'INV';
       final format = profile?.invoiceNumberFormat ?? '{PREFIX}-{SEQ}';
@@ -80,6 +84,10 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
         .map((r) => r.read(documents.id.count()))
         .getSingle();
     final docCount = (count ?? 0) + 1;
+
+    if (type == 'challan') {
+      return 'DC-${docCount.toString().padLeft(4, '0')}';
+    }
 
     if (type == 'invoice') {
       final prefix = profile?.invoiceNumberPrefix ?? 'INV';

@@ -10,6 +10,7 @@ void main() async {
 
   // Catch Flutter framework errors gracefully
   FlutterError.onError = (FlutterErrorDetails details) {
+
     FlutterError.presentError(details);
     debugPrint('FlutterError: ${details.exception}');
   };

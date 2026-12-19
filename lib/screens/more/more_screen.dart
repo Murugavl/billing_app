@@ -58,6 +58,13 @@ class MoreScreen extends ConsumerWidget {
             iconColor: const Color(0xFF38A169),
             onTap: () => context.push('/items'),
           ),
+          _MenuTile(
+            icon: Icons.local_shipping_outlined,
+            label: 'Delivery Challans',
+            subtitle: 'Create and manage item dispatch records',
+            iconColor: const Color(0xFF805AD5),
+            onTap: () => context.push('/delivery-challans'),
+          ),
           const SizedBox(height: 20),
 
           // ── Analytics section ─────────────────────────────────────────────
@@ -177,8 +184,8 @@ class _BusinessCard extends StatelessWidget {
                   color: cs.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.business_rounded,
-                    size: 24, color: cs.primary),
+                child:
+                    Icon(Icons.business_rounded, size: 24, color: cs.primary),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -191,8 +198,7 @@ class _BusinessCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis),
                     if (gstNumber != null) ...[
                       const SizedBox(height: 2),
-                      Text('GST: $gstNumber',
-                          style: theme.textTheme.bodySmall),
+                      Text('GST: $gstNumber', style: theme.textTheme.bodySmall),
                     ],
                   ],
                 ),
@@ -256,8 +262,7 @@ class _MenuTile extends StatelessWidget {
       ),
       child: ListTile(
         onTap: onTap,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         leading: Container(
           width: 40,
           height: 40,
@@ -276,8 +281,7 @@ class _MenuTile extends StatelessWidget {
         ),
         trailing: Icon(Icons.chevron_right_rounded,
             size: 18, color: cs.onSurface.withAlpha(100)),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       ),
     );
   }

@@ -26,7 +26,33 @@ void main() {
       expect(purNum, 'PUR-0001');
     });
 
-    test('Uses custom format {PREFIX}/{FY}/{SEQ} with prefix GE and increments sequence', () async {
+    test('Generates delivery challan numbers independently', () async {
+      expect(
+        await database.documentsDao.nextDocumentNumber('challan'),
+        'DC-0001',
+      );
+
+      final number =
+          await database.documentsDao.consumeNextDocumentNumber('challan');
+      await database.documentsDao.insertDocumentWithLines(
+        doc: DocumentsCompanion.insert(
+          documentNumber: number,
+          type: 'challan',
+          customerName: 'Test Customer',
+          date: DateTime(2026, 8, 26),
+        ),
+        lines: const [],
+      );
+
+      expect(
+        await database.documentsDao.nextDocumentNumber('challan'),
+        'DC-0002',
+      );
+    });
+
+    test(
+        'Uses custom format {PREFIX}/{FY}/{SEQ} with prefix GE and increments sequence',
+        () async {
       // 1. Configure custom format in BusinessProfile
       await database.businessProfileDao.upsertProfile(
         const BusinessProfileCompanion(
@@ -41,19 +67,23 @@ void main() {
       final date = DateTime(2026, 8, 26);
 
       // 2. Next preview number should be GE/26-27/001
-      final nextNum1 = await database.documentsDao.nextDocumentNumber('invoice', date: date);
+      final nextNum1 =
+          await database.documentsDao.nextDocumentNumber('invoice', date: date);
       expect(nextNum1, 'GE/26-27/001');
 
       // 3. Consume first document number
-      final consumedNum1 = await database.documentsDao.consumeNextDocumentNumber('invoice', date: date);
+      final consumedNum1 = await database.documentsDao
+          .consumeNextDocumentNumber('invoice', date: date);
       expect(consumedNum1, 'GE/26-27/001');
 
       // 4. Consume second document number -> should increment sequence to 2
-      final consumedNum2 = await database.documentsDao.consumeNextDocumentNumber('invoice', date: date);
+      final consumedNum2 = await database.documentsDao
+          .consumeNextDocumentNumber('invoice', date: date);
       expect(consumedNum2, 'GE/26-27/002');
 
       // 5. Consume third document number -> should increment sequence to 3
-      final consumedNum3 = await database.documentsDao.consumeNextDocumentNumber('invoice', date: date);
+      final consumedNum3 = await database.documentsDao
+          .consumeNextDocumentNumber('invoice', date: date);
       expect(consumedNum3, 'GE/26-27/003');
     });
   });

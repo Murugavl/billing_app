@@ -79,17 +79,22 @@ class HomeScreen extends ConsumerWidget {
                     DropdownMenuItem(
                         value: DashboardDateRange.today, child: Text('Today')),
                     DropdownMenuItem(
-                        value: DashboardDateRange.thisWeek, child: Text('This Week')),
+                        value: DashboardDateRange.thisWeek,
+                        child: Text('This Week')),
                     DropdownMenuItem(
-                        value: DashboardDateRange.thisMonth, child: Text('This Month')),
+                        value: DashboardDateRange.thisMonth,
+                        child: Text('This Month')),
                     DropdownMenuItem(
-                        value: DashboardDateRange.thisYear, child: Text('This Year')),
+                        value: DashboardDateRange.thisYear,
+                        child: Text('This Year')),
                     DropdownMenuItem(
                         value: DashboardDateRange.all, child: Text('All Time')),
                   ],
                   onChanged: (val) {
                     if (val != null) {
-                      ref.read(dashboardDateRangeProvider.notifier).setDateRange(val);
+                      ref
+                          .read(dashboardDateRangeProvider.notifier)
+                          .setDateRange(val);
                     }
                   },
                 ),
@@ -113,7 +118,8 @@ class HomeScreen extends ConsumerWidget {
                       Expanded(
                         child: _SmallStatCard(
                           label: "Unpaid Sales",
-                          value: CurrencyFormatter.format(stats.totalOutstanding),
+                          value:
+                              CurrencyFormatter.format(stats.totalOutstanding),
                           subtitle: 'Due from customers',
                           icon: Icons.account_balance_wallet_rounded,
                           color: AppColors.error,
@@ -168,6 +174,12 @@ class HomeScreen extends ConsumerWidget {
                   itemBuilder: (ctx, idx) {
                     final doc = recent[idx];
                     final isInvoice = doc.type == 'invoice';
+                    final isChallan = doc.type == 'challan';
+                    final documentColor = isChallan
+                        ? const Color(0xFF805AD5)
+                        : isInvoice
+                            ? AppColors.primaryBlue
+                            : AppColors.amberDark;
 
                     return Card(
                       elevation: 0,
@@ -180,13 +192,15 @@ class HomeScreen extends ConsumerWidget {
                           if (isInvoice) {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => InvoiceDetailScreen(documentId: doc.id),
+                                builder: (_) =>
+                                    InvoiceDetailScreen(documentId: doc.id),
                               ),
                             );
                           } else {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => PdfPreviewScreen(documentId: doc.id),
+                                builder: (_) =>
+                                    PdfPreviewScreen(documentId: doc.id),
                               ),
                             );
                           }
@@ -194,12 +208,16 @@ class HomeScreen extends ConsumerWidget {
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: (isInvoice ? AppColors.primaryBlue : AppColors.amberDark).withAlpha(20),
+                            color: documentColor.withAlpha(20),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            isInvoice ? Icons.receipt_long_rounded : Icons.description_rounded,
-                            color: isInvoice ? AppColors.primaryBlue : AppColors.amberDark,
+                            isChallan
+                                ? Icons.local_shipping_outlined
+                                : isInvoice
+                                    ? Icons.receipt_long_rounded
+                                    : Icons.description_rounded,
+                            color: documentColor,
                             size: 20,
                           ),
                         ),
@@ -208,15 +226,20 @@ class HomeScreen extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 doc.documentNumber,
-                                style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+                                style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.bold, fontSize: 14),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              CurrencyFormatter.format(doc.grandTotal),
-                              style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
-                            ),
+                            if (!isChallan)
+                              Text(
+                                CurrencyFormatter.format(doc.grandTotal),
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
                           ],
                         ),
                         subtitle: Row(
@@ -301,7 +324,8 @@ class _GreetingCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Welcome back,',
-            style: GoogleFonts.inter(fontSize: 14, color: Colors.white.withAlpha(220)),
+            style: GoogleFonts.inter(
+                fontSize: 14, color: Colors.white.withAlpha(220)),
           ),
           Text(
             businessName,
@@ -328,8 +352,10 @@ class _SalesVsPurchasesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isProfit = stats.netMargin >= 0;
     final totalVolume = stats.totalSales + stats.totalPurchases;
-    final salesRatio = totalVolume == 0 ? 0.5 : (stats.totalSales / totalVolume);
-    final purchasesRatio = totalVolume == 0 ? 0.5 : (stats.totalPurchases / totalVolume);
+    final salesRatio =
+        totalVolume == 0 ? 0.5 : (stats.totalSales / totalVolume);
+    final purchasesRatio =
+        totalVolume == 0 ? 0.5 : (stats.totalPurchases / totalVolume);
 
     return Card(
       elevation: 0,
@@ -355,15 +381,20 @@ class _SalesVsPurchasesCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isProfit ? Colors.green.withAlpha(30) : Colors.red.withAlpha(30),
+                    color: isProfit
+                        ? Colors.green.withAlpha(30)
+                        : Colors.red.withAlpha(30),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     isProfit ? 'PROFIT' : 'LOSS',
                     style: TextStyle(
-                      color: isProfit ? Colors.green.shade800 : Colors.red.shade800,
+                      color: isProfit
+                          ? Colors.green.shade800
+                          : Colors.red.shade800,
                       fontWeight: FontWeight.bold,
                       fontSize: 11,
                     ),
@@ -380,9 +411,13 @@ class _SalesVsPurchasesCard extends StatelessWidget {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.arrow_upward, color: Colors.green, size: 16),
+                          Icon(Icons.arrow_upward,
+                              color: Colors.green, size: 16),
                           SizedBox(width: 4),
-                          Text('Total Sales', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text('Total Sales',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -410,9 +445,13 @@ class _SalesVsPurchasesCard extends StatelessWidget {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.arrow_downward, color: Colors.red, size: 16),
+                            Icon(Icons.arrow_downward,
+                                color: Colors.red, size: 16),
                             SizedBox(width: 4),
-                            Text('Total Purchases', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            Text('Total Purchases',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary)),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -485,7 +524,9 @@ class _SalesVsPurchasesCard extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
-                        color: isProfit ? Colors.green.shade800 : Colors.red.shade800,
+                        color: isProfit
+                            ? Colors.green.shade800
+                            : Colors.red.shade800,
                       ),
                     ),
                   ),
@@ -537,7 +578,10 @@ class _SmallStatCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withAlpha(160)),
+                    style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface.withAlpha(160)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -547,7 +591,8 @@ class _SmallStatCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               value,
-              style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
+              style:
+                  GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             if (subtitle != null)
               Text(subtitle!, style: theme.textTheme.bodySmall),
@@ -575,7 +620,8 @@ class _EmptyDocumentsCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.description_outlined, size: 40, color: cs.onSurface.withAlpha(120)),
+          Icon(Icons.description_outlined,
+              size: 40, color: cs.onSurface.withAlpha(120)),
           const SizedBox(height: 10),
           Text(
             'No documents created yet',
@@ -651,7 +697,8 @@ class _CreateBottomSheet extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Choose a transaction type to create',
-              style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurface.withAlpha(150)),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: cs.onSurface.withAlpha(150)),
             ),
             const SizedBox(height: 20),
             Row(
@@ -681,7 +728,11 @@ class _CreateBottomSheet extends StatelessWidget {
                     },
                   ),
                 ),
-                const SizedBox(width: 10),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
                 Expanded(
                   child: _CreateOption(
                     icon: Icons.shopping_bag_rounded,
@@ -691,6 +742,19 @@ class _CreateBottomSheet extends StatelessWidget {
                     onTap: () {
                       Navigator.pop(context);
                       context.push('/purchases/new');
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _CreateOption(
+                    icon: Icons.local_shipping_outlined,
+                    label: 'Delivery Challan',
+                    subtitle: 'Record items delivered',
+                    color: const Color(0xFF805AD5),
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/delivery-challans/new');
                     },
                   ),
                 ),
@@ -744,11 +808,14 @@ class _CreateOption extends StatelessWidget {
               child: Icon(icon, color: color, size: 20),
             ),
             const SizedBox(height: 10),
-            Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
+            Text(label,
+                style: GoogleFonts.inter(
+                    fontWeight: FontWeight.bold, fontSize: 14)),
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: TextStyle(fontSize: 10, color: cs.onSurface.withAlpha(150)),
+              style:
+                  TextStyle(fontSize: 10, color: cs.onSurface.withAlpha(150)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

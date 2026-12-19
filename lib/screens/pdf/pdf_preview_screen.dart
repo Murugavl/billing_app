@@ -57,9 +57,21 @@ class _PdfPreviewScreenState extends ConsumerState<PdfPreviewScreen> {
           files: [XFile(file.path)],
           subject: '${_docWithLines!.document.documentNumber} from Rasidhu',
           text:
-              'Please find attached ${_docWithLines!.document.type == "invoice" ? "Invoice" : "Estimate"} ${_docWithLines!.document.documentNumber}.',
+              'Please find attached ${_documentLabel(_docWithLines!.document.type)} '
+              '${_docWithLines!.document.documentNumber}.',
         ),
       );
+    }
+  }
+
+  String _documentLabel(String type) {
+    switch (type) {
+      case 'invoice':
+        return 'Invoice';
+      case 'challan':
+        return 'Delivery Challan';
+      default:
+        return 'Estimate';
     }
   }
 

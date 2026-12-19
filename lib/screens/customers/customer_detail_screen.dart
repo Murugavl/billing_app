@@ -16,7 +16,8 @@ class CustomerDetailScreen extends ConsumerWidget {
 
   final int customerId;
 
-  Future<void> _handleDelete(BuildContext context, WidgetRef ref, Customer customer) async {
+  Future<void> _handleDelete(
+      BuildContext context, WidgetRef ref, Customer customer) async {
     final docsDao = ref.read(documentsDaoProvider);
     final count = await docsDao.getDocumentCountForCustomer(customer.id);
 
@@ -27,7 +28,8 @@ class CustomerDetailScreen extends ConsumerWidget {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: Icon(Icons.warning_amber_rounded, size: 40, color: Theme.of(ctx).colorScheme.error),
+          icon: Icon(Icons.warning_amber_rounded,
+              size: 40, color: Theme.of(ctx).colorScheme.error),
           title: const Text('Cannot Delete Customer'),
           content: Text(
             '${customer.name} has $count document(s) (invoices/estimates) associated with them.\n\nYou must delete their documents first before removing this customer.',
@@ -47,7 +49,8 @@ class CustomerDetailScreen extends ConsumerWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Delete Customer?'),
-          content: Text('Are you sure you want to delete ${customer.name}? This action cannot be undone.'),
+          content: Text(
+              'Are you sure you want to delete ${customer.name}? This action cannot be undone.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
@@ -178,9 +181,11 @@ class CustomerDetailScreen extends ConsumerWidget {
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  Icon(Icons.phone_rounded, size: 14, color: cs.primary),
+                                  Icon(Icons.phone_rounded,
+                                      size: 14, color: cs.primary),
                                   const SizedBox(width: 4),
-                                  Text(customer.phone ?? '', style: theme.textTheme.bodyMedium),
+                                  Text(customer.phone ?? '',
+                                      style: theme.textTheme.bodyMedium),
                                 ],
                               ),
                             ],
@@ -189,7 +194,8 @@ class CustomerDetailScreen extends ConsumerWidget {
                       ],
                     ),
                     const Divider(height: 24),
-                    if (customer.email != null && customer.email!.isNotEmpty) ...[
+                    if (customer.email != null &&
+                        customer.email!.isNotEmpty) ...[
                       _InfoRow(
                         icon: Icons.email_rounded,
                         label: 'Email',
@@ -197,13 +203,15 @@ class CustomerDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                     ],
-                    if (customer.address != null && customer.address!.isNotEmpty)
+                    if (customer.address != null &&
+                        customer.address!.isNotEmpty)
                       _InfoRow(
                         icon: Icons.location_on_rounded,
                         label: 'Address',
                         value: customer.address!,
                       ),
-                    if (customer.gstNumber != null && customer.gstNumber!.isNotEmpty) ...[
+                    if (customer.gstNumber != null &&
+                        customer.gstNumber!.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       _InfoRow(
                         icon: Icons.receipt_long_rounded,
@@ -231,7 +239,8 @@ class CustomerDetailScreen extends ConsumerWidget {
                 ),
                 docsAsync.when(
                   data: (docs) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: cs.primaryContainer,
                       borderRadius: BorderRadius.circular(12),
@@ -265,7 +274,8 @@ class CustomerDetailScreen extends ConsumerWidget {
                 if (docs.isEmpty) {
                   return Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 36, horizontal: 16),
                     decoration: BoxDecoration(
                       color: cs.surface,
                       borderRadius: BorderRadius.circular(12),
@@ -273,7 +283,8 @@ class CustomerDetailScreen extends ConsumerWidget {
                     ),
                     child: Column(
                       children: [
-                        Icon(Icons.history_rounded, size: 40, color: cs.onSurface.withAlpha(80)),
+                        Icon(Icons.history_rounded,
+                            size: 40, color: cs.onSurface.withAlpha(80)),
                         const SizedBox(height: 10),
                         Text(
                           'No document history',
@@ -283,7 +294,7 @@ class CustomerDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Invoices and estimates created for this customer will appear here.',
+                          'Invoices, estimates, and delivery challans created for this customer will appear here.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurface.withAlpha(120),
                           ),
@@ -302,7 +313,12 @@ class CustomerDetailScreen extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final doc = docs[index];
                     final isInvoice = doc.type == 'invoice';
-                    final badgeColor = isInvoice ? AppColors.primaryBlue : AppColors.amberDark;
+                    final isChallan = doc.type == 'challan';
+                    final badgeColor = isChallan
+                        ? const Color(0xFF805AD5)
+                        : isInvoice
+                            ? AppColors.primaryBlue
+                            : AppColors.amberDark;
 
                     return Card(
                       elevation: 0,
@@ -312,11 +328,13 @@ class CustomerDetailScreen extends ConsumerWidget {
                         side: BorderSide(color: cs.outline.withAlpha(60)),
                       ),
                       child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 4),
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => PdfPreviewScreen(documentId: doc.id),
+                              builder: (_) =>
+                                  PdfPreviewScreen(documentId: doc.id),
                             ),
                           );
                         },
@@ -327,7 +345,11 @@ class CustomerDetailScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
-                            isInvoice ? Icons.receipt_long_rounded : Icons.description_rounded,
+                            isChallan
+                                ? Icons.local_shipping_outlined
+                                : isInvoice
+                                    ? Icons.receipt_long_rounded
+                                    : Icons.description_rounded,
                             color: badgeColor,
                             size: 20,
                           ),
@@ -353,14 +375,15 @@ class CustomerDetailScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(
-                              CurrencyFormatter.format(doc.grandTotal),
-                              style: GoogleFonts.inter(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: cs.onSurface,
+                            if (!isChallan)
+                              Text(
+                                CurrencyFormatter.format(doc.grandTotal),
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: cs.onSurface,
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 2),
                             _StatusChip(status: doc.status),
                           ],
@@ -412,7 +435,8 @@ class _InfoRow extends StatelessWidget {
               ? UnconstrainedBox(
                   alignment: Alignment.centerLeft,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: cs.primaryContainer,
                       borderRadius: BorderRadius.circular(6),
@@ -449,7 +473,12 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isInvoice = type == 'invoice';
-    final color = isInvoice ? AppColors.primaryBlue : AppColors.amberDark;
+    final isChallan = type == 'challan';
+    final color = isChallan
+        ? const Color(0xFF805AD5)
+        : isInvoice
+            ? AppColors.primaryBlue
+            : AppColors.amberDark;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -459,7 +488,7 @@ class _TypeChip extends StatelessWidget {
         border: Border.all(color: color.withAlpha(60)),
       ),
       child: Text(
-        type.toUpperCase(),
+        isChallan ? 'DELIVERY CHALLAN' : type.toUpperCase(),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.bold,
